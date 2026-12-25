@@ -48,6 +48,14 @@ Bir üniversite bölümünün **haftalık ders programı** hazırlanır:
                                               │    çelişen koşullar → Türkçe açıklama  │
                                               │    + uzlaşma önerileri (hangisi        │
                                               │    gevşetilirse çözüm çıkar)           │
+                                              ├──────────────────────────────────────┤
+                                              │ 6. Öneri denetimi (çözücü)             │
+                                              │    her öneri koşullara uygulanıp       │
+                                              │    denenir: program kuruluyor mu?      │
+                                              ├──────────────────────────────────────┤
+                                              │ 7. En küçük gevşetme (çözücü)          │
+                                              │    LLM'siz: çelişen her koşul en az    │
+                                              │    ne kadar gevşemeli?                 │
                                               └──────────────────────────────────────┘
 ```
 
@@ -84,5 +92,38 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
 - **Yapılandırılmış çıktı.** Mümkünse LLM'den JSON Schema ile kısıtlı çıktı istenir (Ollama
   `response_format` destekler). Desteklemeyen modelde serbest metinden JSON ayıklanır ve
   doğrulayıcı yakalar.
-- **Çözücü deterministik.** Aynı koşullar için aynı sonuç alınır. Rastgelelik yalnızca LLM
-  tarafındadır, o da deneylerde sıcaklık 0 ile sınırlanır.
+- **Çözücü deterministik.** Aynı bilgisayarda aynı koşullar aynı programı verir. Başka bir işletim
+  sisteminde tercih cezası aynı, kendisi farklı bir program çıkabilir (CI'da görüldü). Bunun dışında
+  rastgelelik yalnızca LLM tarafındadır, o da deneylerde sıcaklık 0 ile sınırlanır.
+- **Program kalitesi isteğe bağlı ikinci aşama.** `--kalite` ile çözücü, çözümü bulduktan sonra
+  aynı dersi aynı derslikte ve toplu saatlerde işlemeye çalışır. Kalite hiçbir tercihin önüne
+  geçmez; süre deterministik zamanla sınırlı olduğu için sonuç yine tekrarlanabilir
+  (bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md)).
+- **Koşullar değişince program baştan kurulmaz.** `coz(..., onceki=program)` eldeki programdan en az
+  uzaklaşan programı arar: önce saati değişen ders sayısı, sonra yalnızca dersliği değişen ders sayısı
+  enazlanır, eşitlikte saatler ve derslikler de korunur; tercih cezası kötüleşemez. Panel her değişiklikte bunu kullanır; deneyler `onceki`
+  vermediği için sonuçları aynı kalır. Hazır programa istek eklenirken LLM yalnızca yeni isteği okur
+  (bkz. [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)).
+- **En küçük gevşetmeyi çözücü bulur.** Çelişen her koşul için, öbürleri aynen kalırken programı
+  kurduran en küçük gevşetme bir en iyileme problemi olarak çözülür (`planlayici/cozucu/gevsetme.py`,
+  metni `planlayici/cozucu_onerileri.py`). Uzlaştırıcı ajanın önerilerinin yerine geçmez, yanında
+  gösterilir.
+- **Kayıttan oynatma yalnızca panelde.** `planlayici/llm/kayit.py` panelin LLM istemcisini sarar.
+  - `kaydet` kipinde canlı cevapları bir JSON dosyasına yazar. Anahtar, isteğin (model, mesajlar,
+    şema) özetidir (sha256).
+  - `oynat` kipinde aynı soruyu kayıttan cevaplar; kayıtta yoksa hata verir, cevap uydurmaz.
+
+  Çözücü deterministik olduğu için kayıttan oynayan panel, kod değişmedikçe kaydın yapıldığı
+  koşudaki koşulları, çelişkiyi ve öneri denetimini gösterir; program başka bir işletim sisteminde
+  farklı olabilir. Deney komutları
+  `istemci_olustur()`'u kullanır ve kaydı hiç okumaz: ölçümler her zaman canlı modelle yapılır
+  (bkz. [KURULUM.md](KURULUM.md)).
+- **Panel zinciri izler, değiştirmez.** `planlayici/panel/izleme.py` LLM istemcisini sarar: her
+  çağrının hangi ajandan geldiğini (istenen JSON şemasından anlar), istemini, ham cevabını ve süresini
+  not eder; soruya ve cevaba dokunmaz. Durdurma da buradan geçer: süren çağrı biter, sıradaki yapılmaz
+  (bkz. [PANEL.md](PANEL.md)).
+- **Kurulum işletim sisteminden bağımsız.** Betikler (`kurulum.cmd` / `.ps1`, `kurulum.sh`) yalnızca
+  uygun Python'u bulup sanal ortamı kurar. Geri kalan adımlar (`.env`, sonuç zip'i, Ollama, testler)
+  `planlayici/kurulum.py`'de. Denetim `planlayici/kontrol.py`'de: Python, paketler, çözücü, `.env`,
+  Ollama (bağlam penceresi ve ekran kartı payı dahil), demo kaydı, sonuçlar. Her bulgu bir çözüm
+  önerisiyle gelir. CI aynı betikleri Windows, macOS ve Linux'ta sıfırdan çalıştırır.
