@@ -93,7 +93,7 @@ def test_gosterilen_istemler_modele_gidenlerle_ayni(monkeypatch):
     """Panelin "Nasıl çalışır" sekmesindeki istem ve şemalar, işlerde modele gidenlerin kendisidir."""
     gorulen = []
     monkeypatch.setattr(islemler, "istemci_kur", lambda model: _model(_celiskili_model(gorulen)))
-    islemler.planla_isi(islemler.Is("planla"), 1, ["i1", "i2"], "m", kalite=False, kiyas=True)
+    islemler.planla_isi(islemler.Is("planla"), 1, ["Ahmet Hoca yalnızca pazartesi gelebilir", "Ahmet Hoca günde en fazla 3 saat ders versin"], "m", kalite=False, kiyas=True)
     gosterilen = {i["ajan"]: i for i in islemler.ajan_istemleri(1)}
     assert {a for a, _, _ in gorulen} == set(gosterilen)
     for ajan, mesajlar, sema in gorulen:
@@ -169,7 +169,7 @@ def test_durdurma_her_cagrida_gecerli(kacinci, monkeypatch):
 
     monkeypatch.setattr(islemler, "istemci_kur", lambda m: _model(cevap))
     d = _bekle(yonetici.baslat(
-        "planla", lambda i: islemler.planla_isi(i, 1, ["i1", "i2"], "m", kalite=False, kiyas=True)))
+        "planla", lambda i: islemler.planla_isi(i, 1, ["Ahmet Hoca yalnızca pazartesi gelebilir", "Ahmet Hoca günde en fazla 3 saat ders versin"], "m", kalite=False, kiyas=True)))
     sira = ["ayristirici", "dogrulayici", "ayristirici", "dogrulayici", "uzlastirici", "sadece_llm"]
     assert sayac == sira[:kacinci]
     assert (d["durum"], d["durduruluyor"], d["sonuc"], d["hata"]) == ("durduruldu", False, None, None)

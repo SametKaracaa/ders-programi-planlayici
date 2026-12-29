@@ -48,6 +48,9 @@ class LLMIstemci(ABC):
     prompt_token: int = 0
     cevap_token: int = 0
     kesilen_cevap: int = 0  # uzunluk sınırına takılıp yarım kalan cevap sayısı
+    # Verilirse cevap geldikçe o ana kadarki metinle çağrılır (panel canlı gösterir). İçinden atılan hata
+    # üretimi keser. Cevabın kendisini değiştirmez; deneyler kullanmaz.
+    akis: Callable[[str], None] | None = None
 
     @abstractmethod
     def sohbet(self, mesajlar: list[dict], json_semasi: dict | None = None) -> str:
@@ -203,6 +206,8 @@ class OpenAIUyumluIstemci(LLMIstemci):
         if self.dusunme:
             istek["reasoning_effort"] = self.dusunme
         try:
+            if self.akis is not None:
+                return self._akisla(istek)
             yanit = self._istemci.chat.completions.create(**istek)
         except openai.APITimeoutError as e:  # APIConnectionError'ın alt sınıfı, önce yakalanır
             raise LLMBaglantiHatasi(
@@ -230,15 +235,60 @@ class OpenAIUyumluIstemci(LLMIstemci):
             raise LLMBaglantiHatasi("LLM boş cevap döndürdü.")
         return yanit.choices[0].message.content
 
+    def _akisla(self, istek: dict) -> str:
+        """Cevabı parça parça alır, her parçada `akis`ı çağırır. Bağlantı kapanınca sunucu üretimi bırakır."""
+        metin, bitis, kullanim = "", None, None
+        try:
+            with self._istemci.chat.completions.create(
+                **istek, stream=True, stream_options={"include_usage": True}
+            ) as parcalar:
+                for p in parcalar:
+                    kullanim = getattr(p, "usage", None) or kullanim
+                    if not p.choices:
+                        continue
+                    bitis = p.choices[0].finish_reason or bitis
+                    if p.choices[0].delta.content:
+                        metin += p.choices[0].delta.content
+                        self.akis(metin)
+        except Exception as e:
+            # Cevap yarıda kalırsa openai, kullandığı HTTP kütüphanesinin (httpx, httpx2) hatasını olduğu gibi verir
+            if not type(e).__module__.startswith(("httpx", "httpcore")):
+                raise
+            raise LLMBaglantiHatasi(f"LLM cevabı yarıda kesildi ({type(e).__name__}). Ollama kapanmış olabilir.") from e
+        self._say(kullanim, bitis)
+        if not metin:
+            raise LLMBaglantiHatasi("LLM boş cevap döndürdü.")
+        return metin
+
+    def hazirla(self, mesajlar: list[dict]) -> None:
+        """Modeli belleğe, bu mesajların başını da modelin istem önbelleğine aldırır; cevabı kullanılmaz.
+
+        Aynı sistem istemiyle gelen ilk gerçek çağrı böylece beklemez. Sayaçlara yazılmaz.
+        """
+        import openai
+
+        istek: dict = {"model": self.model, "messages": mesajlar, "temperature": self.sicaklik, "max_tokens": 1}
+        if self.dusunme:
+            istek["reasoning_effort"] = self.dusunme
+        try:
+            self._istemci.with_options(max_retries=0).chat.completions.create(**istek)
+        except openai.APIConnectionError as e:
+            raise self._ulasilamadi(e) from e
+        except openai.APIError as e:
+            raise LLMBaglantiHatasi(f"Model hazırlanamadı: {e}") from e
+
     def _sayaclari_guncelle(self, yanit) -> None:
+        bitis = getattr(yanit.choices[0], "finish_reason", None) if yanit.choices else None
+        self._say(getattr(yanit, "usage", None), bitis)
+
+    def _say(self, kullanim, bitis: str | None) -> None:
         self.cagri_sayisi += 1
-        kullanim = getattr(yanit, "usage", None)
         p = getattr(kullanim, "prompt_tokens", None) or 0
         c = getattr(kullanim, "completion_tokens", None) or 0
         self.prompt_token += p
         self.cevap_token += c
         self.son_kullanim = {"prompt_token": p, "cevap_token": c} if kullanim is not None else None
-        if yanit.choices and getattr(yanit.choices[0], "finish_reason", None) == "length":
+        if bitis == "length":
             self.kesilen_cevap += 1
 
 

@@ -4,7 +4,7 @@ Arayüz dosyaları `arayuz/` klasöründe; veri JSON uç noktalarından gelir:
 
     GET  /api/durum                 LLM sunucusu, modeller, bölümler, örnek istekler, süren iş
     GET  /api/bolum/<no>            bölüm verisi
-    GET  /api/senaryolar            S1–S8 ve ES1–ES6
+    GET  /api/senaryolar            GS1–GS5, S1–S8 ve ES1–ES6
     GET  /api/sonuclar?etiket=      deney sonuçlarının özeti
     GET  /api/deney?set=&etiket=    deney sonuçları örnek örnek / senaryo senaryo
     GET  /api/istemler/<no>         ajanların bölüm için kurulan istemleri ve cevap şemaları
@@ -15,17 +15,20 @@ Arayüz dosyaları `arayuz/` klasöründe; veri JSON uç noktalarından gelir:
     POST /api/coz                   koşullarla LLM'siz çöz; önceki program verilirse onu koruyarak
     POST /api/gevset                çelişen koşulların en küçük gevşetmeleri (LLM'siz)
     POST /api/kosul                 elle eklenen koşulu doğrula
+    POST /api/soz                   yazılan isteklerde bölümden ne geçiyor (LLM'siz)
     POST /api/planla                LLM ile planla (arka plan işi)
     POST /api/ekle                  kurulmuş programa eklenecek istekleri LLM ile koşula çevir (arka plan işi)
     POST /api/uzlas                 çelişkiyi LLM'e açıklat (arka plan işi)
     POST /api/kiyas                 aynı isteklerin programını yalnızca LLM'e yazdır (arka plan işi)
     POST /api/llm/isit              modeli belleğe yükle (arka plan işi)
+    POST /api/llm/hazirla           modeli ve uzun istemi arka planda hazırla; iş başlatmayı engellemez
     POST /api/llm/bosalt            modeli bellekten çıkar
     POST /api/sayfa                 durumu tek sayfalık HTML olarak indir
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import traceback
@@ -38,6 +41,7 @@ from planlayici import kontrol
 from planlayici.panel import deneyler, islemler
 
 ARAYUZ = Path(__file__).resolve().parent / "arayuz"
+KOD = Path(__file__).resolve().parents[1]
 _TURLER = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 # Yalnızca bu klasördeki sayfa, stil ve betikler verilir; istenen yol dosya yoluna çevrilmez
 STATIK = {
@@ -49,17 +53,42 @@ YEREL_ADLAR = {"127.0.0.1", "localhost", "::1"}
 EN_BUYUK_GOVDE = 2_000_000
 
 
+def kod_surumu() -> str:
+    """Panelin çalıştırdığı dosyaların özeti. Açık bir panel, güncellenen dosyaları bundan fark eder: arayüz
+    diskten okunur ama Python kodu paneli kapatıp açınca değişir."""
+    h = hashlib.sha256()
+    for p in sorted(KOD.rglob("*")):
+        if p.suffix in (".py", *_TURLER):
+            d = p.stat()
+            h.update(f"{p.relative_to(KOD).as_posix()} {d.st_size} {d.st_mtime_ns}\n".encode())
+    return h.hexdigest()[:12]
+
+
 class PanelSunucusu(ThreadingHTTPServer):
     daemon_threads = True
+    # Sayfa açılırken tarayıcı dosyaları birlikte ister; varsayılan 5'lik sırada bazıları reddediliyordu
+    request_queue_size = 64
     # Windows'ta SO_REUSEADDR aynı portu ikinci bir sürecin de açmasına izin verir; dolu portu fark edelim
     allow_reuse_address = sys.platform != "win32"
 
     def __init__(self, adres: tuple[str, int], sonuc_klasoru: Path):
         super().__init__(adres, Isleyici)
         self.sonuc_klasoru = Path(sonuc_klasoru)
-        self.isler = islemler.IsYoneticisi()
+        self.isler = islemler.IsYoneticisi(bitince=self._is_bitti)
+        self.surum = kod_surumu()
+        self.modeli_hazir_tut = False  # `python -m planlayici.panel` açar; testler Ollama'ya gitmesin
         # Yalnızca yerel adreste dinleniyorsa başka adla gelen istekler reddedilir (DNS rebinding'e karşı)
         self.yalniz_yerel = adres[0] in YEREL_ADLAR
+
+    def _is_bitti(self, is_: islemler.Is) -> None:
+        """Model boşalmasın; başka bir ajan konuştuysa ayrıştırıcının istemi yeniden okunmuş olsun."""
+        model = is_.girdi.get("model")
+        if not self.modeli_hazir_tut or is_.tur == "isit" or not model:
+            return
+        if any(c["ajan"] != "ayristirici" for c in is_.cagrilar) and is_.girdi.get("bolum") is not None:
+            islemler.hazirlik.baslat(model, int(is_.girdi["bolum"]))
+        elif is_.cagrilar:
+            islemler.bellekte_tut(model)
 
     def handle_error(self, request, client_address) -> None:
         # Tarayıcı cevabı beklemeden bağlantıyı kapattı (sayfa yenilendi, sekme kapandı): hata değil
@@ -200,6 +229,9 @@ class Isleyici(BaseHTTPRequestHandler):
                     "llm": islemler.llm_durumu(),
                     "llm_isi_suruyor": self.server.isler.calisiyor_mu(),
                     "suren_is": suren.id if suren else None,
+                    "surum": self.server.surum,
+                    "guncel": self.server.surum == kod_surumu(),
+                    "kayittan": islemler.llm_ayarlari()["kayit"] == "oynat",
                     "bolumler": [
                         {"no": no, "ad": islemler.bolum_yukle(no).ad, "kisa_ad": ayar["kisa_ad"], "dugme_adi": ayar["dugme_adi"]}
                         for no, ayar in islemler.BOLUMLER.items()
@@ -209,7 +241,7 @@ class Isleyici(BaseHTTPRequestHandler):
                 },
             )
         if yol == "/api/llm":
-            return self._json(HTTPStatus.OK, islemler.llm_durumu())
+            return self._json(HTTPStatus.OK, islemler.llm_durumu() | {"hazirlik": islemler.hazirlik.sozluk()})
         if yol.startswith("/api/bolum/"):
             return self._json(HTTPStatus.OK, islemler.bolum_sozlugu(self._bolum_no(yol.rsplit("/", 1)[1])))
         if yol == "/api/senaryolar":
@@ -274,6 +306,17 @@ class Isleyici(BaseHTTPRequestHandler):
                 islemler.gevset_yukle(
                     self._bolum_no(veri.get("bolum")), veri.get("kosullar", []), veri.get("celisen")
                 ),
+            )
+        if yol == "/api/soz":
+            return self._json(
+                HTTPStatus.OK, islemler.soz_yukle(self._bolum_no(veri.get("bolum")), veri.get("istekler"))
+            )
+        if yol == "/api/llm/hazirla":
+            if self.server.isler.calisiyor_mu():
+                return self._json(HTTPStatus.OK, islemler.hazirlik.sozluk())  # model zaten çalışıyor
+            return self._json(
+                HTTPStatus.ACCEPTED,
+                islemler.hazirlik.baslat(str(veri.get("model") or ""), self._bolum_no(veri.get("bolum"))),
             )
         if yol == "/api/kosul":
             return self._json(

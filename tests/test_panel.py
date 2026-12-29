@@ -294,7 +294,7 @@ def test_planla_isi_celiskide_llm_uzlastirici(monkeypatch):
                 json.dumps({"aciklama": "7 saat tek güne sığmıyor.", "oneriler": oneriler})]
     monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock(cevaplar))
     is_ = islemler.Is("planla")
-    s = islemler.planla_isi(is_, 1, ["i1", "i2"], "m", llm_kontrol=False, kalite=False)
+    s = islemler.planla_isi(is_, 1, ["Ahmet Hoca yalnızca pazartesi gelebilir", "Ahmet Hoca günde en fazla 3 saat ders versin"], "m", llm_kontrol=False, kalite=False)
     assert s["cozum"]["durum"] == "cozumsuz" and s["cozum"]["celisen_kosullar"] == [0, 1]
     u = s["uzlasma"]
     assert (u["aciklama"], u["oneriler"], u["kaynak"]) == ("7 saat tek güne sığmıyor.", ["Salıyı açın.", "Sınırı kaldırın."], "llm")

@@ -15,16 +15,18 @@ cevaplarıyla oynatır (bkz. docs/KURULUM.md).
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import socket
 import sys
 import threading
+import urllib.request
 import webbrowser
 from pathlib import Path
 
 from planlayici.degerlendirme.calistir import SONUC_KLASORU
 from planlayici.panel import islemler
-from planlayici.panel.sunucu import PanelSunucusu
+from planlayici.panel.sunucu import PanelSunucusu, kod_surumu
 
 
 def _ag_adresi() -> str | None:
@@ -37,6 +39,21 @@ def _ag_adresi() -> str | None:
         return None
 
 
+def acik_panel(host: str, port: int, kayittan: bool) -> str | None:
+    """Bu portta aynı sürüm ve aynı kiple çalışan bir panel varsa adresi.
+
+    Kısayola yeniden tıklayınca ikinci bir panel açılmasın: her panel ayrı bir tarayıcı kaydı tutar.
+    """
+    adres = f"http://{host}:{port}"
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(adres + "/api/durum", timeout=4) as y:
+            d = json.loads(y.read().decode("utf-8"))
+    except (OSError, ValueError):
+        return None
+    ayni = isinstance(d, dict) and d.get("surum") == kod_surumu() and d.get("kayittan") == kayittan
+    return adres if ayni else None
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m planlayici.panel", description=__doc__.splitlines()[0])
     ap.add_argument("--port", type=int, default=8765, help="port (doluysa sonraki 9 port denenir)")
@@ -45,6 +62,7 @@ def main(argv: list[str] | None = None) -> None:
         help="dinlenecek adres; varsayılan yalnızca bu bilgisayar, 0.0.0.0 aynı ağdakilere de açar (parola yok)",
     )
     ap.add_argument("--acma", action="store_true", help="tarayıcıyı kendiliğinden açma")
+    ap.add_argument("--yeni", action="store_true", help="aynı panel zaten açık olsa da yenisini başlat")
     ap.add_argument("--sonuclar", default=str(SONUC_KLASORU), help="deney sonuçlarının klasörü")
     kayit = ap.add_mutually_exclusive_group()
     kayit.add_argument(
@@ -58,6 +76,14 @@ def main(argv: list[str] | None = None) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
 
+    if args.host == "127.0.0.1" and not args.kaydet and not args.yeni:
+        acik = acik_panel(args.host, args.port, islemler.llm_ayarlari()["kayit"] == "oynat")
+        if acik:
+            print(f"Panel zaten açık: {acik}")
+            if not args.acma:
+                webbrowser.open(acik)
+            return
+
     sunucu = None
     for port in range(args.port, args.port + 10):
         try:
@@ -68,6 +94,7 @@ def main(argv: list[str] | None = None) -> None:
     if sunucu is None:
         ap.error(f"{args.port}–{args.port + 9} portlarının hepsi dolu; --port ile başka bir port verin.")
 
+    sunucu.modeli_hazir_tut = True
     host = "127.0.0.1" if args.host in ("0.0.0.0", "", "::") else args.host
     adres = f"http://{host}:{sunucu.server_address[1]}"
     print(f"Panel çalışıyor: {adres}")

@@ -38,6 +38,8 @@ from planlayici.llm.kayit import (
     oynatan_kur,
 )
 from planlayici.panel.izleme import IptalEdildi, IzleyenIstemci
+from planlayici.soz_denetimi import denetle as soz_denetle
+from planlayici.soz_denetimi import tani
 
 # Paneldeki sırasıyla. 3: bölümün gerçek dersleri ve hocaları; panel onunla açılır, ölçümü yapılmadı.
 # 1 ve 2: kurgusal bölümler; rapordaki bütün ölçümler onlarla yapıldı, değiştirilmez.
@@ -71,6 +73,10 @@ ONERILEN_MODEL = "gemma4:12b"
 
 # Bağlam penceresi bundan kısaysa Ollama uzun istemi hata vermeden kırpar (docs/YEREL_LLM.md)
 ONERILEN_BAGLAM = 8192
+
+# Son kullanımdan sonra model bellekte bu kadar kalır. Ollama'nın varsayılanı 5 dakika: sunumda anlatırken
+# model boşalıyor, ilk istek yeniden yükleniyordu.
+BELLEKTE_KALMA = "60m"
 
 # Planla sekmesindeki örnek istekler; arayüz bunları /api/durum'dan alır. Kayıttan oynatma da
 # bunları kaydeder (planlayici/llm/kayit.py): değişirse demo kaydı yenilenmeli.
@@ -241,6 +247,25 @@ def kosul_dogrula(bolum_no: int, kosul: dict) -> dict:
     [k] = kosullari_oku([kosul])
     _referanslari_denetle([k], bolum)
     return kosul_sozlugu(k, bolum)
+
+
+def soz_yukle(bolum_no: int, istekler) -> dict:
+    """Yazılan isteklerde bölümden neler geçiyor? (LLM'siz; arayüz yazarken gösterir)
+
+    `bilinmeyen`: "Hoca" diye anılıp bölümde bulunmayan adlar, yakın adlarla.
+    """
+    bolum = bolum_yukle(bolum_no)
+    if not isinstance(istekler, list) or len(istekler) > 40 or not all(isinstance(i, str) for i in istekler):
+        raise PanelHatasi("'istekler' en çok 40 metinlik bir liste olmalı")
+    sonuc = []
+    for istek in istekler:
+        t = tani(istek[:1000], bolum)
+        dersler = list(dict.fromkeys(bolum.ders(d).ad.split(" (")[0] for d in t.dersler))
+        sonuc.append({
+            "taninan": [bolum.hoca(h).ad for h in t.hocalar] + dersler[:3] + [bolum.grup(g).ad for g in t.gruplar] + t.gunler,
+            "bilinmeyen": [{"ad": a, "oneriler": t.oneriler.get(a, [])} for a in t.bilinmeyen_hocalar],
+        })
+    return {"istekler": sonuc}
 
 
 # --- Çözüm ------------------------------------------------------------------------------------
@@ -564,6 +589,69 @@ def _model_adi(istemci) -> str:
     return getattr(istemci, "model", None) or "LLM"
 
 
+def bellekte_tut(model: str | None) -> None:
+    """Ollama'dan modeli BELLEKTE_KALMA boyunca boşaltmamasını ister. Olmazsa sorun değildir, sessizce geçer."""
+    a = llm_ayarlari()
+    kok = _ollama_kok(a["base_url"])
+    if not model or not kok or a["kayit"] == "oynat":
+        return
+    try:
+        _http_json(kok + "/api/generate", {"model": model, "keep_alive": BELLEKTE_KALMA, "stream": False}, zaman_asimi=60)
+    except (OSError, ValueError):
+        pass
+
+
+class Hazirlik:
+    """Modeli kullanıcı istek yazarken hazırlar: belleğe yükler, ayrıştırıcının uzun istemini okutur.
+
+    Arka planda çalışır, LLM işlerinin kilidini tutmaz: bu sırada başlatılan iş Ollama'da sıraya girer ve
+    zaten bu yüklemeyi bekleyecekti. Laptopta ilk isteğin 21 sn'sinin 18'i yükleme ve istemin okunmasıydı.
+    """
+
+    def __init__(self) -> None:
+        self._kilit = threading.Lock()
+        self._durum: dict = {"durum": "yok", "model": None, "bolum": None, "sure_sn": None, "hata": None}
+        self._t = 0.0
+
+    def sozluk(self) -> dict:
+        with self._kilit:
+            d = dict(self._durum)
+            if d["durum"] == "suruyor":
+                d["sure_sn"] = round(time.monotonic() - self._t, 1)
+            return d
+
+    def baslat(self, model: str | None, bolum_no: int) -> dict:
+        """Gerekiyorsa başlatır. Kayıttan oynatmada ve süren hazırlıkta bir şey yapmaz."""
+        bolum = bolum_yukle(bolum_no)
+        if llm_ayarlari()["kayit"] == "oynat" or not model:
+            return self.sozluk()
+        with self._kilit:
+            if self._durum["durum"] == "suruyor":
+                return dict(self._durum)
+            self._durum = {"durum": "suruyor", "model": model, "bolum": bolum_no, "sure_sn": 0.0, "hata": None}
+            self._t = time.monotonic()
+        threading.Thread(target=self._calis, args=(model, bolum), name="panel-hazirlik", daemon=True).start()
+        return self.sozluk()
+
+    def _calis(self, model: str, bolum: Bolum) -> None:
+        from planlayici.ajanlar import istemler
+
+        durum, hata = "hazir", None
+        try:
+            canli_istemci(model).hazirla([
+                {"role": "system", "content": istemler.ayristirici_sistem_istemi(bolum)},
+                {"role": "user", "content": istemler.ayristirici_kullanici_istemi("")},
+            ])
+            bellekte_tut(model)
+        except Exception as e:  # hazırlık olmazsa ilk istek yalnızca daha uzun sürer
+            durum, hata = "hata", hata_metni(e)
+        with self._kilit:
+            self._durum.update(durum=durum, hata=hata, sure_sn=round(time.monotonic() - self._t, 1))
+
+
+hazirlik = Hazirlik()
+
+
 # --- Arka plan işleri (LLM çağrıları uzun sürer) --------------------------------------------------
 
 
@@ -618,6 +706,7 @@ class Is:
         c = {
             "ajan": ajan, "istek_no": istek_no, "deneme": deneme, "durum": "calisiyor",
             "bas_sn": round(self._gecen(), 2), "sure_sn": None, "ozet": "", "dikkat": False,
+            "canli": "",  # cevabın şimdiye kadar yazılan kısmı (izleme.py yazar)
             "_t": time.monotonic(), "_mesajlar": [dict(m) for m in mesajlar], "_sema": sema, "_cevap": None,
         }
         with self._kilit:
@@ -630,6 +719,7 @@ class Is:
             c["durum"] = "bitti" if hata is None else "hata"
             c["sure_sn"] = round(time.monotonic() - c["_t"], 2)
             c["_cevap"] = cevap
+            c["canli"] = ""
             if hata is not None:
                 c.update(ozet=hata, dikkat=True)
             c.update(ek)
@@ -645,7 +735,7 @@ class Is:
     # --- durdurma ---
 
     def durdur(self) -> None:
-        """İşi durdurmayı ister. Süren LLM çağrısı yarıda kesilmez; o bitince iş bırakılır."""
+        """İşi durdurmayı ister. Canlı modelin süren cevabı bir sonraki parçasında kesilir (izleme.py)."""
         self._durdur.set()
 
     def durdurulduysa_birak(self) -> None:
@@ -708,7 +798,8 @@ class IsYoneticisi:
 
     EN_COK_IS = 30
 
-    def __init__(self) -> None:
+    def __init__(self, bitince: Callable[[Is], None] | None = None) -> None:
+        self._bitince = bitince  # iş kapandıktan sonra, kendi iş parçacığında çağrılır
         self._isler: dict[str, Is] = {}
         self._kilit = threading.Lock()
         self._llm = threading.Lock()
@@ -739,6 +830,8 @@ class IsYoneticisi:
                 self._suren = None
                 self._llm.release()
                 is_.kapat(durum, sonuc, hata)
+                if self._bitince is not None:
+                    self._bitince(is_)
 
         threading.Thread(target=calis, name=f"panel-{tur}", daemon=True).start()
         return is_
@@ -882,7 +975,9 @@ def _yorumla(
 ) -> tuple[list[Kosul], dict]:
     """İstekleri ajanlarla koşula çevirir ve adımlarını işe yazar.
 
-    İkinci değer arayüze gider: `kosullar` (hangi istekten geldikleriyle), `uyarilar`, `istek_bilgileri`.
+    İkinci değer arayüze gider: `kosullar` (hangi istekten geldikleri, söz denetiminin uyarıları ve `etkin`),
+    `uyarilar`, `istek_bilgileri`. Adı istekte geçmeyen bir hoca için çıkan koşul kapalı (`etkin: False`) gelir:
+    çözücüye verilmez, kullanıcı isterse açar (planlayici/soz_denetimi.py).
     """
     from planlayici.boru_hatti import isteklerden_kosullar
 
@@ -895,6 +990,7 @@ def _yorumla(
     istek_adimlari: dict[int, dict] = {}
     istek_bilgileri: list[dict] = []
     kaynak_sira: list[int] = []
+    soz: list[dict] = []  # koşullarla aynı sırada: {"etkin", "soz_uyarilari"}
 
     def ilerleme(sira: int, istek: str, yorum) -> None:
         if yorum is None:
@@ -908,6 +1004,18 @@ def _yorumla(
         ozet = f"{len(yorum.kosullar)} koşul · {yorum.deneme_sayisi} deneme · {cagri} LLM çağrısı"
         if not yorum.gecerli:
             ozet += " · tam doğrulanamadı"
+        # Boru hattı bölümde karşılığı olmayan koşulları atar; aynı süzgeçle kaynak isteği izlenir
+        kalan = [k for k in yorum.kosullar if not referans_hatalari(k, bolum)]
+        kaynak_sira.extend(sira for _ in kalan)
+        sozler = soz_denetle(istek, kalan, bolum)
+        genel = [u.metin for u in sozler if u.kosul is None]
+        soz.extend(
+            {
+                "etkin": not any(u.agir for u in sozler if u.kosul == i),
+                "soz_uyarilari": [u.metin for u in sozler if u.kosul == i],
+            }
+            for i in range(len(kalan))
+        )
         is_.bitir(
             adim, f"{istek} → {ozet}", "bitti" if yorum.gecerli else "uyari",
             # Arayüz çıkan koşulları istek bitince hemen gösterir; çözücüyü beklemez
@@ -915,6 +1023,7 @@ def _yorumla(
                 {"aciklama": _aciklama(k, bolum), "zorunlu": k.zorunlu, "agirlik": k.agirlik} for k in yorum.kosullar
             ],
             hatalar=list(yorum.hatalar),
+            soz_uyarilari=[u.metin for u in sozler],
         )
         istek_bilgileri.append(
             {
@@ -925,10 +1034,9 @@ def _yorumla(
                 "hatalar": list(yorum.hatalar),
                 "llm_cagrisi": cagri,
                 "sure_sn": adim["sure_sn"],
+                "soz_uyarilari": genel,
             }
         )
-        # Boru hattı bölümde karşılığı olmayan koşulları atar; aynı süzgeçle kaynak isteği izlenir
-        kaynak_sira.extend(sira for k in yorum.kosullar if not referans_hatalari(k, bolum))
 
     kosullar, _yorumlar, uyarilar = isteklerden_kosullar(
         istekler, bolum, istemci, llm_kontrol=llm_kontrol, ilerleme=ilerleme
@@ -936,9 +1044,10 @@ def _yorumla(
     is_.bitir(yorum_adimi, f"{len(kosullar)} koşul çıkarıldı" + (f", {len(uyarilar)} uyarı" if uyarilar else ""))
     if len(kaynak_sira) != len(kosullar):  # olmamalı; olursa kaynak gösterilmez
         kaynak_sira = [None] * len(kosullar)
+        soz = [{"etkin": True, "soz_uyarilari": []}] * len(kosullar)
     istemci.istek_no = None
     return kosullar, {
-        "kosullar": [kosul_sozlugu(k, bolum) | {"istek_no": s} for k, s in zip(kosullar, kaynak_sira)],
+        "kosullar": [kosul_sozlugu(k, bolum) | {"istek_no": s} | u for k, s, u in zip(kosullar, kaynak_sira, soz)],
         "uyarilar": uyarilar,
         "istek_bilgileri": istek_bilgileri,
     }
@@ -963,7 +1072,9 @@ def planla_isi(
     baslangic = time.monotonic()
     bolum = bolum_yukle(bolum_no)
     istemci = IzleyenIstemci(istemci or istemci_kur(model), is_, kayit_hizinda=kayit_hizinda)
-    kosullar, yorum = _yorumla(is_, istemci, bolum, istekler, llm_kontrol)
+    tum_kosullar, yorum = _yorumla(is_, istemci, bolum, istekler, llm_kontrol)
+    gonderilen = [i for i, k in enumerate(yorum["kosullar"]) if k["etkin"]]
+    kosullar = [tum_kosullar[i] for i in gonderilen]
 
     coz_adimi = is_.adim(
         "Çözücü", "OR-Tools CP-SAT programı kuruyor" + (" (kalite aşaması açık)" if kalite else ""), tur="cozucu"
@@ -975,7 +1086,8 @@ def planla_isi(
         "bolum": bolum_no,
         "istekler": istekler,
         **yorum,
-        "altin": altin_kiyasi(bolum_no, istekler, kosullar),
+        "gonderilen": gonderilen,  # çözüme giren koşulların `kosullar` içindeki sıraları
+        "altin": altin_kiyasi(bolum_no, istekler, tum_kosullar),
         "cozum": cozum_sozlugu(bolum, kosullar, cozum),
         "uzlasma": None,
         "kiyas": None,

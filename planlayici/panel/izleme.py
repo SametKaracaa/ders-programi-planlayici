@@ -2,11 +2,12 @@
 
 `IzleyenIstemci` gerçek istemciyi (canlı, kaydeden ya da kayıttan oynatan) sarar. Soruyu da cevabı da
 değiştirmez; yalnızca her çağrıyı işin kaydına yazar. Panel "Ajan kaydı" sekmesini bundan çizer.
-Durdurma da buradan geçer: kullanıcı işi durdurursa süren çağrı biter, sıradaki çağrı yapılmaz.
+Canlı modelin cevabı yazıldıkça işe eklenir; kullanıcı işi durdurursa süren cevap da yarıda kesilir.
 """
 
 from __future__ import annotations
 
+import time
 from collections import Counter
 
 from planlayici.ajanlar.yardimci import json_ayikla
@@ -86,6 +87,15 @@ class IzleyenIstemci(LLMIstemci):
     def bilgi(self) -> dict:
         return self.ic.bilgi()
 
+    def _kayit_hizinda_yaz(self, c: dict, cevap: str, sure: float) -> None:
+        """Kayıttaki cevabı, kaydedilirken sürdüğü zamana yayar: önce istemin okunması, sonra yazılması."""
+        bitis = time.monotonic() + sure
+        okuma = min(1.0, sure / 4)
+        self.is_.bekle(okuma)
+        while (kalan := bitis - time.monotonic()) > 0:
+            c["canli"] = cevap[: int(len(cevap) * (1 - kalan / (sure - okuma)))]
+            self.is_.bekle(min(0.15, kalan))
+
     def sohbet(self, mesajlar: list[dict], json_semasi: dict | None = None) -> str:
         self.is_.durdurulduysa_birak()
         ajan = ajan_kimligi(json_semasi)
@@ -94,14 +104,23 @@ class IzleyenIstemci(LLMIstemci):
             ajan, mesajlar, json_semasi, istek_no=self.istek_no, deneme=self._denemeler[(ajan, self.istek_no)]
         )
         token = self.ic.prompt_token, self.ic.cevap_token
+        canli = getattr(self.ic, "ic", self.ic)  # kaydeden istemci canlı olanı sarar
+
+        def akis(metin: str) -> None:
+            self.is_.durdurulduysa_birak()
+            c["canli"] = metin
+
+        canli.akis = akis
         try:
             cevap = self.ic.sohbet(mesajlar, json_semasi)
         except Exception as e:
             self.is_.cagri_bitir(c, hata=str(e))
             raise
+        finally:
+            canli.akis = None
         kayit_suresi = getattr(self.ic, "son_kayit_suresi", None)
         if self.kayit_hizinda and self.oynatma and kayit_suresi:
-            self.is_.bekle(kayit_suresi)
+            self._kayit_hizinda_yaz(c, cevap, kayit_suresi)
         ozet, dikkat = cevap_ozeti(ajan, cevap)
         self.is_.cagri_bitir(
             c,
