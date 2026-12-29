@@ -206,7 +206,7 @@ kaydın bir kısmı kullanılamaz:
   gemma4:12b ile yaklaşık 6 dakika sürdü.
 
 ```powershell
-python -m planlayici.llm.kayit --kaydet --sifirdan   # canlı modelle bütün demo akışları (51 akış)
+python -m planlayici.llm.kayit --kaydet --sifirdan   # canlı modelle bütün demo akışları (65 akış)
 python -m planlayici.llm.kayit --denetle             # hepsi kayıttan oynuyor mu (LLM'siz, ~15 sn)
 python -m planlayici.llm.kayit                       # kaydın özeti
 ```

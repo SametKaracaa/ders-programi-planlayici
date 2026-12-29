@@ -72,15 +72,15 @@ def program_degisimi(bolum: Bolum, onceki: Program, yeni: Program) -> dict:
     }
 
 
-def _yer(atamalar: list[dict]) -> str:
+def _yer(atamalar: list[dict], bolum: Bolum) -> str:
     """Gün ve saat sırasındaki atamalar → "Cuma 09:00–12:00, Salı 13:00–14:00" """
     bloklar: list[list] = []
     for a in atamalar:
-        if bloklar and bloklar[-1][0] == a["gun"] and bloklar[-1][2] == a["saat"]:
+        if bloklar and bloklar[-1][0] == a["gun"] and bloklar[-1][2] == a["saat"] and bolum.bitisik_mi(a["saat"] - 1):
             bloklar[-1][2] += 1
         else:
             bloklar.append([a["gun"], a["saat"], a["saat"] + 1])
-    return ", ".join(f"{gun} {bas:02d}:00–{son:02d}:00" for gun, bas, son in bloklar)
+    return ", ".join(f"{gun} {bolum.dilim(bas)[0]}–{bolum.dilim(son - 1)[1]}" for gun, bas, son in bloklar)
 
 
 def degisim_satirlari(bolum: Bolum, degisim: dict) -> list[str]:
@@ -93,10 +93,10 @@ def degisim_satirlari(bolum: Bolum, degisim: dict) -> list[str]:
             for k in ("eski", "yeni")
         )
         if x["tur"] == "derslik":
-            fark = f"{eski_yer} → {yeni_yer} ({_yer(x['yeni'])})"
+            fark = f"{eski_yer} → {yeni_yer} ({_yer(x['yeni'], bolum)})"
         elif not x["yeni"]:  # dersin haftalık saati azalmış
-            fark = f"{_yer(x['eski'])} kalktı"
+            fark = f"{_yer(x['eski'], bolum)} kalktı"
         else:
-            fark = f"{_yer(x['eski'])} → {_yer(x['yeni'])}" + (f", {yeni_yer}" if eski_yer != yeni_yer else "")
+            fark = f"{_yer(x['eski'], bolum)} → {_yer(x['yeni'], bolum)}" + (f", {yeni_yer}" if eski_yer != yeni_yer else "")
         satirlar.append(f"{x['ders_id']} {bolum.ders(x['ders_id']).ad}: {fark}")
     return satirlar

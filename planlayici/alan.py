@@ -61,6 +61,8 @@ class Ders(_Model):
     grup_id: str
     haftalik_saat: int = Field(ge=1, le=8)
     derslik_turu: DerslikTuru = "sinif"
+    # Ders yalnızca bu dersliklerde yapılabilir (ör. elektronik laboratuvarı); None: türü uyan her derslik
+    derslik_idleri: list[str] | None = None
 
 
 class Bolum(_Model):
@@ -71,6 +73,13 @@ class Bolum(_Model):
     derslikler: list[Derslik]
     gruplar: list[Grup]
     dersler: list[Ders]
+    # Dilimlerin gerçek başlangıç ve bitişi, ör. {9: ("08:30", "09:20"), ...}; None: 9 → 09:00–10:00
+    dilimler: dict[int, tuple[str, str]] | None = None
+    # Haftalık saat → alışılmış blok, ör. {2: 2, 3: 3, 4: 2}. Kural değildir: kalite aşaması önce böyle bir
+    # program arar (cozucu/cpsat.py), koşullar elvermezse ya da kullanıcı başka blok isterse uygulanmaz
+    tipik_blok: dict[int, int] | None = None
+    # Verinin okunuşuna dair notlar (ör. şubeler); LLM istemindeki özetin sonuna eklenir
+    notlar: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _referanslar(self) -> "Bolum":
@@ -90,7 +99,30 @@ class Bolum(_Model):
                 raise ValueError(f"{d.id}: bilinmeyen hoca {d.hoca_id}")
             if d.grup_id not in grup_idleri:
                 raise ValueError(f"{d.id}: bilinmeyen grup {d.grup_id}")
+            yabanci = set(d.derslik_idleri or ()) - {r.id for r in self.derslikler}
+            if yabanci:
+                raise ValueError(f"{d.id}: bilinmeyen derslik {sorted(yabanci)}")
+        if self.dilimler is not None and tuple(sorted(self.dilimler)) != SAATLER:
+            raise ValueError(f"dilimler {SAATLER[0]}–{SAATLER[-1]} arasındaki her saati içermeli")
+        if any(blok < 2 or saat % blok for saat, blok in (self.tipik_blok or {}).items()):
+            raise ValueError("tipik_blok en az 2 olmalı ve haftalık saati tam bölmeli")
         return self
+
+    # --- Saat dilimleri ---
+    def dilim(self, saat: int) -> tuple[str, str]:
+        """Dilimin gerçek başlangıcı ve bitişi: 9 → ("09:00", "10:00") ya da bölümünki."""
+        if self.dilimler is None:
+            return f"{saat:02d}:00", f"{saat + 1:02d}:00"
+        return self.dilimler[saat]
+
+    def bitisik_mi(self, saat: int) -> bool:
+        """Dilimden hemen sonraki ona bitişik mi? Araya öğle arası giriyorsa değil (teneffüs sayılmaz)."""
+        if self.dilimler is None:
+            return True
+        if saat not in self.dilimler or saat + 1 not in self.dilimler:
+            return False
+        dakika = lambda m: int(m[:2]) * 60 + int(m[3:])  # noqa: E731
+        return dakika(self.dilimler[saat + 1][0]) - dakika(self.dilimler[saat][1]) <= 20
 
     # --- Erişim yardımcıları (id yoksa StopIteration yerine KeyError) ---
     def _bul(self, liste, id: str, ad: str):
@@ -121,7 +153,11 @@ class Bolum(_Model):
         """Türü ve kapasitesi derse uyan derslikler (temel kural)."""
         mevcut = self.grup(ders.grup_id).ogrenci_sayisi
         return [
-            r for r in self.derslikler if r.tur == ders.derslik_turu and r.kapasite >= mevcut
+            r
+            for r in self.derslikler
+            if r.tur == ders.derslik_turu
+            and r.kapasite >= mevcut
+            and (ders.derslik_idleri is None or r.id in ders.derslik_idleri)
         ]
 
     def ozet(self) -> str:
@@ -138,6 +174,11 @@ class Bolum(_Model):
             f"haftada {d.haftalik_saat} saat | {d.derslik_turu}"
             for d in self.dersler
         ]
+        if self.dilimler is not None:
+            satirlar += ["", "Bu bölümün gerçek ders saatleri (saatler alanına yine dilim numarasını yaz):"]
+            satirlar += [", ".join(f"{s} = {a}-{b}" for s, (a, b) in sorted(self.dilimler.items()))]
+        if self.notlar:
+            satirlar += ["", "Notlar:"] + [f"- {n}" for n in self.notlar]
         return "\n".join(satirlar)
 
     @classmethod
@@ -174,6 +215,6 @@ class Program(_Model):
         satirlar = ["Saat   " + "".join(g.ljust(gen) for g in GUNLER)]
         for s in SAATLER:
             satirlar.append(
-                f"{s:02d}:00  " + "".join(hucre.get((g, s), "-").ljust(gen) for g in GUNLER)
+                f"{bolum.dilim(s)[0]}  " + "".join(hucre.get((g, s), "-").ljust(gen) for g in GUNLER)
             )
         return "\n".join(satirlar)

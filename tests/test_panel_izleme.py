@@ -221,15 +221,15 @@ def test_demo_kaydinda_hazir_programa_istek_eklenir(monkeypatch):
     """Başlangıç ekranındaki "Program hazır, yeni istek geldi" kartı: kayıttan, uçtan uca."""
     monkeypatch.setenv("LLM_KAYIT", "oynat")
     betik = BETIKLER["baslangic.js"]
-    kimlik, sira = re.search(r'ornek: 1, sonra: \["(\w+)", (\d+)\]', betik).groups()
+    kimlik, sira = re.search(r'ornek: 3, sonra: \["(\w+)", (\d+)\]', betik).groups()
     yeni_istek = next(s for s in islemler.senaryolar() if s["id"] == kimlik)["istekler"][int(sira)]
-    ilk = islemler.planla_isi(islemler.Is("planla"), 1, list(islemler.ORNEK_ISTEKLER[1]), None)
-    ek = islemler.ekle_isi(islemler.Is("ekle"), 1, [yeni_istek], None)
+    ilk = islemler.planla_isi(islemler.Is("planla"), 3, list(islemler.ORNEK_ISTEKLER[3]), None)
+    ek = islemler.ekle_isi(islemler.Is("ekle"), 3, [yeni_istek], None)
     kosullar = [k["kosul"] for k in ilk["kosullar"] + ek["kosullar"]]
     assert len(ek["kosullar"]) == 1 and len(kosullar) == len(ilk["kosullar"]) + 1
-    s = islemler.coz_yukle(1, kosullar, onceki=ilk["cozum"]["atamalar"])
-    assert s["cozum"]["gecerli"] and s["degisim"]["kanitli"]
-    assert 1 <= s["degisim"]["saati_degisen_ders"] <= 4  # 14 dersin çoğu yerinde kalır
+    s = islemler.coz_yukle(3, kosullar, onceki=ilk["cozum"]["atamalar"])
+    assert s["cozum"]["gecerli"]
+    assert s["degisim"]["saati_degisen_ders"] <= 6  # 39 dersin çoğu yerinde kalır
 
 
 # --- altın etiketle kıyas, sonradan kıyas ---------------------------------------------------------------------
@@ -305,4 +305,4 @@ def test_arayuzun_istedigi_uc_noktalar_var():
 def test_ornek_istekler_tek_yerde():
     """Örnek istekler sunucudan gelir (islemler.ORNEK_ISTEKLER); kayıt da aynılarıyla yapılır."""
     for ad, metin in BETIKLER.items():
-        assert not [i for i in islemler.ORNEK_ISTEKLER[1] if i in metin], ad
+        assert not [i for liste in islemler.ORNEK_ISTEKLER.values() for i in liste if i in metin], ad

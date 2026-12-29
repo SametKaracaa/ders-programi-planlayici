@@ -67,7 +67,7 @@ def _ve(parcalar: list[str]) -> str:
     return parcalar[0] if len(parcalar) == 1 else ", ".join(parcalar[:-1]) + " ve " + parcalar[-1]
 
 
-def _araliklar(saatler) -> str:
+def _araliklar(saatler, bolum: Bolum) -> str:
     """[9, 10, 14] → "09:00–11:00 ve 14:00–15:00" """
     parcalar: list[list[int]] = []
     for s in sorted(saatler):
@@ -75,7 +75,7 @@ def _araliklar(saatler) -> str:
             parcalar[-1][1] = s + 1
         else:
             parcalar.append([s, s + 1])
-    return _ve([f"{a:02d}:00–{b:02d}:00" for a, b in parcalar])
+    return _ve([f"{bolum.dilim(a)[0]}–{bolum.dilim(b - 1)[1]}" for a, b in parcalar])
 
 
 def _gunler(gunler) -> str:
@@ -84,15 +84,15 @@ def _gunler(gunler) -> str:
     return _ve(sirali) + (" günü" if len(sirali) == 1 else " günleri")
 
 
-def _zaman(gunler, saatler) -> str:
+def _zaman(gunler, saatler, bolum: Bolum) -> str:
     """Gün × saat dilimi, "… ders olabilsin" cümlesinin zaman kısmı olarak."""
     if saatler is None:
         return _gunler(gunler)
-    aralik = _araliklar(saatler) + " arasında"
+    aralik = _araliklar(saatler, bolum) + " arasında"
     return aralik if gunler is None else f"{_gunler(gunler)} {aralik}"
 
 
-def _zaman_metni(eski: ZamanYasak | ZamanZorunlu, yeni: ZamanYasak | ZamanZorunlu) -> str:
+def _zaman_metni(eski: ZamanYasak | ZamanZorunlu, yeni: ZamanYasak | ZamanZorunlu, bolum: Bolum) -> str:
     yasak = isinstance(eski, ZamanYasak)
     e_gun, y_gun = set(eski.gunler or GUNLER), set(yeni.gunler or GUNLER)
     e_saat, y_saat = set(eski.saatler or range(9, 17)), set(yeni.saatler or range(9, 17))
@@ -100,12 +100,12 @@ def _zaman_metni(eski: ZamanYasak | ZamanZorunlu, yeni: ZamanYasak | ZamanZorunl
     gun_farki = e_gun - y_gun if yasak else y_gun - e_gun
     saat_farki = e_saat - y_saat if yasak else y_saat - e_saat
     if gun_farki and saat_farki:  # iki yönde birden: fark tek bir gün × saat dilimi değildir
-        yeni_zaman = _zaman(yeni.gunler, yeni.saatler)
+        yeni_zaman = _zaman(yeni.gunler, yeni.saatler, bolum)
         return f"yasak yalnızca {yeni_zaman} kalsın" if yasak else f"dersler {yeni_zaman} olabilsin"
     if gun_farki:
-        zaman = _zaman(gun_farki, eski.saatler)
+        zaman = _zaman(gun_farki, eski.saatler, bolum)
     else:
-        zaman = ("her gün " if eski.gunler is None else "") + _zaman(eski.gunler, saat_farki)
+        zaman = ("her gün " if eski.gunler is None else "") + _zaman(eski.gunler, saat_farki, bolum)
     de = "" if yasak else " da" if zaman.endswith("arasında") else " de"  # "günü de", "arasında da"
     return f"{zaman}{de} ders olabilsin"
 
@@ -113,7 +113,7 @@ def _zaman_metni(eski: ZamanYasak | ZamanZorunlu, yeni: ZamanYasak | ZamanZorunl
 def gevsetme_metni(eski: Kosul, yeni: Kosul, bolum: Bolum) -> str:
     """Koşulun neresinin nasıl gevşediği, kısa Türkçe cümle (koşulun hedefi yazılmaz)."""
     if isinstance(eski, (ZamanYasak, ZamanZorunlu)):
-        return _zaman_metni(eski, yeni)
+        return _zaman_metni(eski, yeni, bolum)
     if isinstance(eski, GunlukMaxSaat):
         return f"günlük sınır {eski.max_saat} yerine {yeni.max_saat} saat olsun"
     if isinstance(eski, DersBlok):

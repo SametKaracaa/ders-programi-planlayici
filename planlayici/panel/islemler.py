@@ -39,18 +39,32 @@ from planlayici.llm.kayit import (
 )
 from planlayici.panel.izleme import IptalEdildi, IzleyenIstemci
 
+# Paneldeki sırasıyla. 3: bölümün gerçek dersleri ve hocaları; panel onunla açılır, ölçümü yapılmadı.
+# 1 ve 2: kurgusal bölümler; rapordaki bütün ölçümler onlarla yapıldı, değiştirilmez.
 BOLUMLER = {
+    3: {
+        "veri": KOK / "veriler" / "gazi_bilgisayar.json",
+        "senaryolar": KOK / "deneyler" / "gazi_bilgisayar" / "senaryolar.json",
+        "kisa_ad": "Gazi Bilgisayar Mühendisliği",
+        "dugme_adi": "Gazi BM",
+        "kalite_siniri_sn": 1.0,  # bölüm büyük: 15 sn'lik sınır yarım dakika sürüyor, kazancı küçük
+    },
     1: {
         "veri": KOK / "veriler" / "ornek_bolum.json",
         "senaryolar": KOK / "deneyler" / "senaryolar.json",
         "kisa_ad": "Bilgisayar Mühendisliği",
+        "dugme_adi": "Kurgusal 1",
     },
     2: {
         "veri": KOK / "veriler" / "ikinci_bolum.json",
         "senaryolar": KOK / "deneyler" / "ikinci_bolum" / "senaryolar.json",
         "kisa_ad": "Elektrik-Elektronik Mühendisliği",
+        "dugme_adi": "Kurgusal 2",
     },
 }
+OLCULEN_BOLUMLER = (1, 2)  # deney sonuçları yalnızca bunlar için var
+# Gerçek bölümde kıyasın tek istemi uzun sürer (117 ders saati); demo kaydında yalnızca bu senaryolarda var
+KIYASI_KAYITLI = ("GS2",)
 
 # Demo ve sunum için önerilen model (Faz 4'ün en doğrusu); yoksa .env'deki ya da ilk model seçilir
 ONERILEN_MODEL = "gemma4:12b"
@@ -61,6 +75,11 @@ ONERILEN_BAGLAM = 8192
 # Planla sekmesindeki örnek istekler; arayüz bunları /api/durum'dan alır. Kayıttan oynatma da
 # bunları kaydeder (planlayici/llm/kayit.py): değişirse demo kaydı yenilenmeli.
 ORNEK_ISTEKLER = {
+    3: (
+        "Murat Hoca cuma günleri gelemiyor",
+        "2. sınıfların dersleri mümkünse sabah olsun",
+        "Yapay Zekaya Giriş ikişer saat blok halinde işlensin",
+    ),
     1: (
         "Ahmet Hoca cuma günleri gelemiyor",
         "2. sınıfların dersleri mümkünse sabah olsun",
@@ -88,6 +107,10 @@ def bolum_yukle(no: int) -> Bolum:
     return Bolum.yukle(BOLUMLER[no]["veri"])
 
 
+def _kalite_siniri(no: int) -> float:
+    return BOLUMLER[no].get("kalite_siniri_sn", 15.0)
+
+
 def bolum_sozlugu(no: int) -> dict:
     """Bölümün arayüzde gösterilecek verisi; hoca ve sınıf başına haftalık ders saati dahil."""
     b = bolum_yukle(no)
@@ -95,8 +118,11 @@ def bolum_sozlugu(no: int) -> dict:
         "no": no,
         "ad": b.ad,
         "kisa_ad": BOLUMLER[no]["kisa_ad"],
+        "dugme_adi": BOLUMLER[no]["dugme_adi"],
         "gunler": list(GUNLER),
         "saatler": list(SAATLER),
+        # saat → [başlangıç, bitiş, sonraki dilim bitişik mi]
+        "dilimler": {s: [*b.dilim(s), b.bitisik_mi(s)] for s in SAATLER},
         "toplam_saat": sum(d.haftalik_saat for d in b.dersler),
         "hocalar": [
             {
@@ -139,7 +165,7 @@ def _senaryolar() -> tuple[dict, ...]:
 
 
 def senaryolar() -> list[dict]:
-    """İki bölümün senaryo setleri (S1–S8, ES1–ES6): istekler ve altın koşullar."""
+    """Bölümlerin senaryoları (GS1–GS5, S1–S8, ES1–ES6): istekler ve altın koşullar."""
     return [dict(s) for s in _senaryolar()]
 
 
@@ -308,6 +334,7 @@ def coz_yukle(
     onceki = programi_oku(onceki, bolum)
     cozum = coz(
         bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, zorunlu_ipucu=True,
+        kalite_siniri_sn=_kalite_siniri(bolum_no),
         onceki=onceki if koru else None,
     )
     sonuc = {
@@ -941,7 +968,7 @@ def planla_isi(
     coz_adimi = is_.adim(
         "Çözücü", "OR-Tools CP-SAT programı kuruyor" + (" (kalite aşaması açık)" if kalite else ""), tur="cozucu"
     )
-    cozum = coz(bolum, kosullar, kalite=kalite, zorunlu_ipucu=True)
+    cozum = coz(bolum, kosullar, kalite=kalite, zorunlu_ipucu=True, kalite_siniri_sn=_kalite_siniri(bolum_no))
     is_.bitir(coz_adimi, _cozum_ozeti(cozum), "bitti" if cozum.durum == "cozuldu" else "uyari")
 
     sonuc = {
@@ -1160,7 +1187,7 @@ def sonuc_ozeti(klasor: Path, etiket: str | None = "faz3,faz4") -> dict:
                 sayac["program"] += 1
                 sayac["gecerli"] += bool(sen.get("gecerli"))
     d["programlar"] = say
-    for no in BOLUMLER:
+    for no in OLCULEN_BOLUMLER:
         v = model_kiyas_verisi(sonuclar, etiket, no)
         satirlar = []
         for satir in v["satirlar"]:

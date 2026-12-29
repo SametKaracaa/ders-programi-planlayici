@@ -201,7 +201,7 @@ class Isleyici(BaseHTTPRequestHandler):
                     "llm_isi_suruyor": self.server.isler.calisiyor_mu(),
                     "suren_is": suren.id if suren else None,
                     "bolumler": [
-                        {"no": no, "ad": islemler.bolum_yukle(no).ad, "kisa_ad": ayar["kisa_ad"]}
+                        {"no": no, "ad": islemler.bolum_yukle(no).ad, "kisa_ad": ayar["kisa_ad"], "dugme_adi": ayar["dugme_adi"]}
                         for no, ayar in islemler.BOLUMLER.items()
                     ],
                     "ornek_istekler": {str(no): list(i) for no, i in islemler.ORNEK_ISTEKLER.items()},
