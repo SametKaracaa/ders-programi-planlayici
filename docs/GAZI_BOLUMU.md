@@ -39,14 +39,17 @@ Bu alanların hepsi isteğe bağlı; kurgusal bölümlerde yok, onların istemi 
 
 ## Sınırlar
 
+- **Açıklama metni yanılabiliyor.** GS3'ün kaydında uzlaştırıcı, İsmail Hoca'nın 9 saat dersini 5 sayıyor. Çelişkiyi ve
+  gevşetmeleri çözücü bulduğu için onlar doğru.
 - **Ölçüm yok.** Bu bölümle yorumlama doğruluğu ölçülmedi. 16 istekle yapılan denemede (gemma4:12b, öz-kontrol
   kapalı) hepsi doğru çıktı, ama istekleri deneyen seçti; oran olarak kullanılmaz. Ölçmek için elle etiketlenmiş ayrı
   bir set gerekir.
-- **Daha yavaş.** Bölüm verisi uzun olduğu için RTX 4070 laptopta istek başına 6–19 sn sürdü; üç istekli ilk kart model
-  bellekteyken toplam 26 sn, hazır programa yeni istek 16 sn. Çözücü 1–3 sn,
+- **Daha yavaş.** Bölüm verisi uzun olduğu için RTX 4070 laptopta istek başına 6–19 sn sürdü; üç istekli ilk kart
+  26–40 sn, hazır programa yeni istek 16–20 sn, çelişki ~65 sn, sadece LLM ile kıyas ~4,5 dk (model bellekte). Çözücü 1–3 sn,
   çelişkiyi ve en küçük gevşetmeleri bulmak 11–17 sn. Kalite aşaması bu bölümde 1 sn'lik sınırla çalışır
   (`kalite_siniri_sn`).
-- **Kıyas uzun sürer:** sadece LLM programın 117 saatini tek cevapta yazar. Demo kaydında yalnızca GS2'de var.
+- **Kıyas uzun sürer:** sadece LLM programın 117 saatini tek cevapta yazar (laptopta 227 sn). Yavaş
+  bilgisayarda `.env`'deki `LLM_ZAMAN_ASIMI_SN` 300'den büyük olmalı. Demo kaydında yalnızca GS2'de var.
 
 ## Veriyi değiştirmek
 

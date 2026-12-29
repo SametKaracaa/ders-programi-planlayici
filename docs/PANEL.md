@@ -279,14 +279,14 @@ Ayrıntılı sunum planı [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)'de. Panelle öner
    zorunlu/tercih ve ✓ görünür, bir koşulun üstüne gelince panoda ilgili dersler vurgulanır. **Ajan
    kaydı**'nda bir çağrıyı açın: modele giden istem ve ham cevap.
 3. **Yeni istek**: "Program hazır, yeni istek geldi" kartı. Üç istekle kurulan programa dördüncüsü
-   eklenir; 14 dersten birkaçı yer değiştirir, kutu hangilerinin nereye geçtiğini yazar. **Baştan kur**'a
+   eklenir; 39 ders satırından biri yer değiştirir, kutu hangilerinin nereye geçtiğini yazar. **Baştan kur**'a
    basıp farkı gösterin, sonra **Öncekini koru**. İsterseniz bir koşulu kapatarak devam edin.
-4. **Çelişki**: "Birlikte sağlanamayan istekler" kartı (S4). "Çözüm yok", çelişen çift, çözücünün bulduğu
+4. **Çelişki**: "Birlikte sağlanamayan istekler" kartı (GS3). "Çözüm yok", çelişen çift, çözücünün bulduğu
    en küçük gevşetmeler, uzlaştırıcının açıklaması ve çözücünün denediği öneriler (✓ / ✗ / geçersiz). ✓ bir
-   öneride ya da "Günlük sınır 3 yerine 4 saat olsun" gevşetmesinde **Uygula**: koşul değişir ve program ~1
-   sn'de çıkar (öbür gevşetme ~10 sn sürer, bkz. Ölçülen süreler). İsterseniz çelişen koşullardan birini
+   öneride ya da "Günlük sınır 4 yerine 5 saat olsun" gevşetmesinde **Uygula**: koşul değişir ve program
+   7–10 sn'de çıkar. İsterseniz çelişen koşullardan birini
    **Tercihe çevir**: program yine çıkar ama tercih "✗ sağlanmadı" olur.
-5. **Kıyas**: "Zincir ile sadece LLM yan yana" kartı (S7), sonra **Kıyas** görünümü. Zincirin programı
+5. **Kıyas**: "Zincir ile sadece LLM yan yana" kartı (GS2; laptopta ~4,5 dk, önceden çalıştırın), sonra **Kıyas** görünümü. Zincirin programı
    geçerli; sadece LLM'in programında ihlaller ve çakışan satırlar.
 6. **Deney sonuçları** sekmesi: 205/205 ve 0/141; modellerin yan yana sonuçları. Soru gelirse **Örnek
    örnek**'ten gerçek bir yanlış gösterin.
