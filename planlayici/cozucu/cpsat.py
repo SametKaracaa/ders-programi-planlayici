@@ -393,15 +393,50 @@ def _degisimi_azalt(
     return k, solver, solver.value(puan), durum == cp_model.OPTIMAL
 
 
-# Alışılmış bloklu ilk program için deterministik süre; bulununca durur (gerçek bölümde ~2 sn)
-TIPIK_BLOK_SINIRI = 6.0
+# Düzenli program aşamasının deterministik süresi; en iyisi kanıtlanınca durur (gerçek bölümde 1–3 sn)
+DUZEN_SINIRI = 6.0
+# Bir sınıfın günlük ders saati bunu aşarsa düzen cezası alır
+RAHAT_GUN = 6
 
 
-def _tipik_bloklu(
+def _duzen_cezasi(k: _Kurulum, bolum: Bolum) -> cp_model.LinearExprT:
+    """Sınıfın gün içindeki boş saatleri + RAHAT_GUN'ü aşan günlük ders saati (her saat 1 puan).
+
+    Yardımcı değişkenler yalnızca alttan sınırlanır; enazlandıkları için en iyi çözümde gerçek değere
+    eşittirler.
+    """
+    m = k.model
+    terimler: list = []
+    n = len(SAATLER)
+    for gr in bolum.gruplar:
+        dersler = [d.id for d in bolum.grup_dersleri(gr.id)]
+        if not dersler:
+            continue
+        for g in range(len(GUNLER)):
+            dolu = [sum(k.y[(d, g, s)] for d in dersler) for s in SAATLER]
+            once = [m.new_bool_var(f"once_{gr.id}_{g}_{i}") for i in range(n)]  # bu saate dek ders var
+            sonra = [m.new_bool_var(f"sonra_{gr.id}_{g}_{i}") for i in range(n)]  # bu saatten sonra ders var
+            for i in range(n):
+                m.add(once[i] >= dolu[i])
+                m.add(sonra[i] >= dolu[i])
+                if i:
+                    m.add(once[i] >= once[i - 1])
+                    m.add(sonra[i - 1] >= sonra[i])
+                bos = m.new_bool_var(f"bosluk_{gr.id}_{g}_{i}")
+                m.add(bos >= once[i] + sonra[i] - 1 - dolu[i])
+                terimler.append(bos)
+            fazla = m.new_int_var(0, n - RAHAT_GUN, f"fazla_{gr.id}_{g}")
+            m.add(fazla >= sum(dolu) - RAHAT_GUN)
+            terimler.append(fazla)
+    return sum(terimler)
+
+
+def _duzenli_program(
     bolum: Bolum,
     kosullar: list[Kosul],
     zorunlular: list[int],
     tercihler: list[int],
+    ilk: dict,
     tercih_cezasi: int,
     tohum: int,
     num_workers: int,
@@ -409,28 +444,44 @@ def _tipik_bloklu(
     eski: set | None = None,
     degisim_puani: int = 0,
 ) -> tuple[_Kurulum, cp_model.CpSolver] | None:
-    """Dersleri bolumun alisilmis bloklariyla isleyen bir program; kalite asamasina iyi bir baslangic.
+    """Alışılmış bloklu, her dersi tek derslikte ve sınıfların günü toplu bir program.
 
-    Buyuk bolumde kalite amaci tek basina saatleri zor topluyor (docs/GAZI_BOLUMU.md). Zorunlular,
-    tercih cezasi ve onceki programa yakinlik ayni kalir. Kullanicinin blok kosulu olan derse dokunulmaz.
-    Boyle bir program yoksa ya da surede bulunamazsa None.
+    Yalnızca `tipik_blok`'u olan bölümde çalışır. Büyük bölümde kalite amacı tek başına saatleri zor
+    topluyor (docs/GAZI_BOLUMU.md); burada blok ve tek derslik kesin kısıttır, amaç _duzen_cezasi'dır.
+    Zorunlular, tercih cezası ve önceki programa yakınlık aynı kalır. Kullanıcının blok koşulu olan derse
+    dokunulmaz. Tek derslik tutmazsa yalnızca bloklarla denenir; o da olmazsa None.
     """
     if not bolum.tipik_blok:
         return None
-    k = _sabitlenmis_kurulum(bolum, kosullar, zorunlular, tercihler, tercih_cezasi, imkansizlar)[0]
     kosullu = {kosul.ders_id for kosul in kosullar if isinstance(kosul, DersBlok)}
-    for d in bolum.dersler:
-        if d.haftalik_saat in bolum.tipik_blok and d.id not in kosullu:
-            e = k.model.new_constant(1)
-            _kosul_ekle(k, bolum, DersBlok(ders_id=d.id, blok_uzunlugu=bolum.tipik_blok[d.haftalik_saat]), e)
-    if eski is not None:
-        k.model.add(_degisim_ifadeleri(k, bolum, eski)[0] <= degisim_puani)
-    solver = cp_model.CpSolver()
-    _parametreler(solver, 4 * TIPIK_BLOK_SINIRI, tohum, num_workers)
-    solver.parameters.max_deterministic_time = TIPIK_BLOK_SINIRI
-    if solver.solve(k.model) not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return None
-    return k, solver
+    for tek_derslik in (True, False):
+        k = _sabitlenmis_kurulum(bolum, kosullar, zorunlular, tercihler, tercih_cezasi, imkansizlar)[0]
+        m = k.model
+        for d in bolum.dersler:
+            if d.haftalik_saat in bolum.tipik_blok and d.id not in kosullu:
+                blok = DersBlok(ders_id=d.id, blok_uzunlugu=bolum.tipik_blok[d.haftalik_saat])
+                _kosul_ekle(k, bolum, blok, m.new_constant(1))
+            if tek_derslik:
+                oda = {r.id: m.new_bool_var(f"tek_oda_{d.id}_{r.id}") for r in bolum.uygun_derslikler(d)}
+                m.add_exactly_one(oda.values())
+                for r, o in oda.items():
+                    for g in range(len(GUNLER)):
+                        for s in SAATLER:
+                            m.add_implication(k.x[(d.id, g, s, r)], o)
+        amac = _duzen_cezasi(k, bolum)
+        if eski is not None:
+            puan, saat, saat_ust = _degisim_ifadeleri(k, bolum, eski)
+            m.add(puan <= degisim_puani)
+            amac = (saat_ust + 1) * amac + saat
+            for anahtar, deger in ilk.items():
+                m.add_hint(k.x[anahtar], deger)
+        m.minimize(amac)
+        solver = cp_model.CpSolver()
+        _parametreler(solver, 4 * DUZEN_SINIRI, tohum, num_workers)
+        solver.parameters.max_deterministic_time = DUZEN_SINIRI
+        if solver.solve(m) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            return k, solver
+    return None
 
 
 def _kaliteyi_iyilestir(
@@ -483,13 +534,19 @@ def _parametreler(
     solver.parameters.num_workers = num_workers
 
 
+def _degerler(k: _Kurulum, solver: cp_model.CpSolver) -> dict:
+    """Çözümdeki x değerleri; sonraki aşamalara ipucu olur."""
+    return {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
+
+
+def _programa(degerler: dict) -> Program:
+    return Program(atamalar=[
+        Atama(ders_id=d, gun=GUNLER[g], saat=s, derslik_id=r) for (d, g, s, r), x in degerler.items() if x
+    ])
+
+
 def _program(k: _Kurulum, solver: cp_model.CpSolver) -> Program:
-    atamalar = [
-        Atama(ders_id=d, gun=GUNLER[g], saat=s, derslik_id=r)
-        for (d, g, s, r), x in k.x.items()
-        if solver.value(x)
-    ]
-    return Program(atamalar=atamalar)
+    return _programa(_degerler(k, solver))
 
 
 def _zorunlu_cozum(
@@ -511,7 +568,7 @@ def _zorunlu_cozum(
     _parametreler(solver, sinir, tohum, num_workers)
     durum = solver.solve(k.model)
     if durum in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return True, {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
+        return True, _degerler(k, solver)
     if durum == cp_model.INFEASIBLE:
         return False, None
     return None, None
@@ -581,7 +638,8 @@ def coz(
     program kalitesi en cok kalite_siniri_sn (deterministik zaman) boyunca iyilestirilir; cozumsuz
     durumda kalite asamasi calismaz, sonuc ayni kalir.
 
-    zorunlu_ipucu=True ise tercih varken once iki on adim calisir. (1) Yalniz zorunlu kosullarla
+    zorunlu_ipucu=True ise tercih varken once butun kosullarin birlikte saglanip saglanamadigina bakilir;
+    saglaniyorsa o program en iyisidir. Saglanmiyorsa iki on adim calisir. (1) Yalniz zorunlu kosullarla
     bir program aranir ve tercihli aramaya ipucu olarak verilir: zorunlular saglanabildigi surece sure
     dolsa da bir program doner. (2) Zorunlularla birlikte tek basina bile saglanamayan tercih hicbir
     programda saglanamaz; degiskeni bastan 0'a sabitlenir. En iyi cozum degismez, arama kisalir.
@@ -610,8 +668,13 @@ def coz(
     if tercihler:
         k.model.minimize(sum(kosullar[i].agirlik * (1 - k.e[i]) for i in tercihler))
 
-    durum, sinir, imkansizlar = None, zaman_siniri_sn, []
+    durum, sinir, imkansizlar, ilk = None, zaman_siniri_sn, [], None
     if zorunlu_ipucu and tercihler:
+        # Çoğu zaman tercihlerin hepsi sağlanabilir: o program (ceza 0) zaten en iyisidir, aranacak bir şey kalmaz
+        ilk = _zorunlu_cozum(bolum, kosullar, tum, min(zaman_siniri_sn / 6, 5.0), tohum, num_workers)[1]
+        if ilk is not None:
+            durum = cp_model.OPTIMAL
+    if zorunlu_ipucu and tercihler and ilk is None:
         tutarli, ipucu = _zorunlu_cozum(
             bolum, kosullar, zorunlular, zaman_siniri_sn, tohum, num_workers
         )
@@ -636,10 +699,13 @@ def coz(
         durum = solver.solve(k.model)
 
     if durum in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        program = _program(k, solver)
-        saglanmayan = [i for i in tercihler if not solver.value(k.e[i])]
+        if ilk is not None:
+            saglanmayan = []
+        else:
+            ilk = _degerler(k, solver)
+            saglanmayan = [i for i in tercihler if not solver.value(k.e[i])]
+        program = _programa(ilk)
         ceza = sum(kosullar[i].agirlik for i in saglanmayan)
-        ilk = {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
         eski, degisim_puani, kanitli, degisim_sure = None, 0, False, 0.0
         if onceki is not None:
             # Bölümden silinmiş bir dersin eski yeri değişim sayılmaz
@@ -657,7 +723,7 @@ def coz(
                 program = _program(k2, solver2)
                 saglanmayan = [i for i in tercihler if not solver2.value(k2.e[i])]
                 ceza = sum(kosullar[i].agirlik for i in saglanmayan)
-                ilk = {anahtar: int(solver2.value(x)) for anahtar, x in k2.x.items()}
+                ilk = _degerler(k2, solver2)
             degisim_sure = time.monotonic() - degisim_baslangic
         kalite_cezasi, kalite_sure = None, 0.0
         if kalite:
@@ -665,19 +731,22 @@ def coz(
         # Önceki program olduğu gibi kalabildiyse kalite aşamasının değiştirebileceği bir şey yoktur
         if kalite and (eski is None or _dilimler(program) != eski):
             kalite_baslangic = time.monotonic()
-            bloklu = _tipik_bloklu(
-                bolum, kosullar, zorunlular, tercihler, ceza, tohum, num_workers,
+            duzenli = _duzenli_program(
+                bolum, kosullar, zorunlular, tercihler, ilk, ceza, tohum, num_workers,
                 imkansizlar, eski, degisim_puani,
             )
-            if bloklu is not None:
-                k2, solver2 = bloklu
+            if duzenli is not None:
+                k2, solver2 = duzenli
                 aday = _program(k2, solver2)
-                if _kalite_hesapla(aday, bolum) < kalite_cezasi:
+                if _kalite_hesapla(aday, bolum) <= kalite_cezasi:
                     program, kalite_cezasi = aday, _kalite_hesapla(aday, bolum)
                     saglanmayan = [i for i in tercihler if not solver2.value(k2.e[i])]
                     ceza = sum(kosullar[i].agirlik for i in saglanmayan)
-                    ilk = {anahtar: int(solver2.value(x)) for anahtar, x in k2.x.items()}
-            iyi = _kaliteyi_iyilestir(
+                    ilk = _degerler(k2, solver2)
+                else:
+                    duzenli = None
+            # Düzenli programın kalite cezası 0 ise azaltılacak bir şey kalmamıştır
+            iyi = None if duzenli is not None and kalite_cezasi == 0 else _kaliteyi_iyilestir(
                 bolum, kosullar, zorunlular, tercihler, ilk, ceza, kalite_siniri_sn, tohum, num_workers,
                 imkansizlar, eski, degisim_puani,
             )
