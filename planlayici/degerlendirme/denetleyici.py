@@ -75,6 +75,11 @@ def _hedef_dersleri(kosul, bolum: Bolum) -> set[str]:
     return {kosul.hedef_id}
 
 
+def _saat(bolum: Bolum, saat: int) -> str:
+    """İhlal metninde dilimin adı: "9:00" ya da bölümün gerçek saati ("08:30")."""
+    return f"{saat}:00" if bolum.dilimler is None or saat not in bolum.dilimler else bolum.dilim(saat)[0]
+
+
 def _gunluk_saatler(dersler: set[str], dilimler: dict[str, set[tuple[str, int]]]) -> dict[str, int]:
     """gün → hedefin o günkü toplam ders saati."""
     sayac: dict[str, int] = defaultdict(int)
@@ -112,7 +117,9 @@ def kosul_saglaniyor_mu(kosul, bolum: Bolum, program: Program | None) -> bool:
             gunluk[gun].append(saat)
         for saatler in gunluk.values():
             saatler.sort()
-            ardisik = saatler[-1] - saatler[0] == len(saatler) - 1
+            ardisik = saatler[-1] - saatler[0] == len(saatler) - 1 and all(
+                bolum.bitisik_mi(s) for s in saatler[:-1]
+            )
             if len(saatler) != kosul.blok_uzunlugu or not ardisik:
                 return False
         return True
@@ -159,7 +166,7 @@ def _temel_ihlaller(bolum: Bolum, program: Program) -> list[str]:
         sayac[(a.ders_id, a.gun, a.saat)] += 1
     for (ders_id, gun, saat), n in sayac.items():
         if n > 1:
-            ihlaller.append(f"Aynı ders aynı dilimde {n} kez: {ders_id} {gun} {saat}:00")
+            ihlaller.append(f"Aynı ders aynı dilimde {n} kez: {ders_id} {gun} {_saat(bolum, saat)}")
 
     atamalar = _tekil_atamalar(program)
 
@@ -190,7 +197,7 @@ def _temel_ihlaller(bolum: Bolum, program: Program) -> list[str]:
         for (varlik, gun, saat), dersler in tablo.items():
             if len(dersler) > 1:
                 ihlaller.append(
-                    f"{ad} çakışması: {varlik} {gun} {saat}:00 diliminde {', '.join(sorted(dersler))}"
+                    f"{ad} çakışması: {varlik} {gun} {_saat(bolum, saat)} diliminde {', '.join(sorted(dersler))}"
                 )
 
     # Derslik tür/kapasite uygunluğu

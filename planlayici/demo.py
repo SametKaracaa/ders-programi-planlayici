@@ -42,6 +42,7 @@ KOK = Path(__file__).resolve().parents[1]
 SENARYO_SETLERI = (
     (KOK / "deneyler" / "senaryolar.json", KOK / "veriler" / "ornek_bolum.json"),
     (KOK / "deneyler" / "ikinci_bolum" / "senaryolar.json", KOK / "veriler" / "ikinci_bolum.json"),
+    (KOK / "deneyler" / "gazi_bilgisayar" / "senaryolar.json", KOK / "veriler" / "gazi_bilgisayar.json"),
 )
 VARSAYILAN_VERI = KOK / "veriler" / "ornek_bolum.json"
 VARSAYILAN_CIKTI = KOK / "sonuclar" / "demo.html"
@@ -65,11 +66,11 @@ def _ders(bolum: Bolum, ders_id: str) -> str:
     return _hedef(bolum, "ders", ders_id)
 
 
-def _saatler(saatler: list[int]) -> str:
+def _saatler(saatler: list[int], bolum: Bolum) -> str:
     s = sorted(set(saatler))
     if s == list(range(s[0], s[-1] + 1)):
-        return f"{s[0]:02d}:00–{s[-1] + 1:02d}:00 arası"
-    return ", ".join(f"{x:02d}:00" for x in s) + " saatleri"
+        return f"{bolum.dilim(s[0])[0]}–{bolum.dilim(s[-1])[1]} arası"
+    return ", ".join(bolum.dilim(x)[0] for x in s) + " saatleri"
 
 
 def _gunler(gunler: list[str]) -> str:
@@ -80,7 +81,7 @@ def kosul_aciklamasi(kosul, bolum: Bolum) -> str:
     """Koşulun okunur Türkçe karşılığı (ör. "Prof. Dr. ... (H1): Cuma, bütün gün ders olmasın")."""
     if isinstance(kosul, (ZamanYasak, ZamanZorunlu)):
         gun = None if kosul.gunler is None else _gunler(kosul.gunler)
-        saat = None if kosul.saatler is None else _saatler(kosul.saatler)
+        saat = None if kosul.saatler is None else _saatler(kosul.saatler, bolum)
         hedef = _hedef(bolum, kosul.hedef_turu, kosul.hedef_id)
         if isinstance(kosul, ZamanYasak):
             zaman = ", ".join(x for x in (gun or "her gün", saat or ("bütün gün" if gun else None)) if x)
@@ -176,7 +177,7 @@ def _program_tablosu(bolum: Bolum, program: Program, grup_id: str, renkler: dict
                     f"<b>{escape(d.ad)}</b>{escape(d.id)} · {escape(derslik)}<br>{escape(hoca)}</div>"
                 )
             hucreler.append("<td>" + "".join(icerik) + "</td>")
-        satirlar.append(f"<tr><td class='saat'>{s:02d}:00–{s + 1:02d}:00</td>" + "".join(hucreler) + "</tr>")
+        satirlar.append(f"<tr><td class='saat'>{'–'.join(bolum.dilim(s))}</td>" + "".join(hucreler) + "</tr>")
     satirlar.append("</table>")
     return "\n".join(satirlar)
 
@@ -317,7 +318,10 @@ def sayfa(
                     parcalar.append(f"<p class='alt'>... ve {len(r.temel_ihlaller) - 12} ihlal daha.</p>")
 
     parcalar += [
-        "<p class='alt'>Kişiler ve bölümler kurgusaldır. Koşulları LLM ajanları çıkarır, programı OR-Tools CP-SAT "
+        "<p class='alt'>"
+        + ("Kişiler ve bölümler kurgusaldır." if bolum.dilimler is None else
+           "Dersler ve hocalar gerçektir; istekler örnektir, hocaların gerçek istekleri değildir.")
+        + " Koşulları LLM ajanları çıkarır, programı OR-Tools CP-SAT "
         "çözücüsü kurar; temel kurallar (çakışma, kapasite, ders saati) çözücü tarafından garanti edilir.</p>",
         "</body></html>",
     ]

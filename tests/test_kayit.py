@@ -134,13 +134,15 @@ def test_demo_akislari_her_senaryoyu_kapsar():
     ornek = len(islemler.ORNEK_ISTEKLER[1])
     # örnek isteklerin her alt kümesi ve sırası kıyasla (bütünü kendi sırasıyla zaten iki akışta)
     sirali = sum(math.perm(ornek, n) for n in range(1, ornek + 1)) - 1
-    assert len(akislar) == 2 * len(senaryolar) + cozumsuz + 2 + sirali
+    assert len(akislar) == 2 * len(senaryolar) + cozumsuz + 2 * 2 + sirali
     assert len({a["ad"] for a in akislar}) == len(akislar)
     planla = [a for a in akislar if a["tur"] == "planla"]
     for s in senaryolar:
+        kiyas = s["bolum"] in islemler.OLCULEN_BOLUMLER or s["id"] in islemler.KIYASI_KAYITLI
         assert {(a["llm_kontrol"], a["kiyas"]) for a in planla if a["istekler"] == s["istekler"]} == {
-            (True, True), (False, False)}
-    assert any(a["istekler"] == list(islemler.ORNEK_ISTEKLER[1]) for a in planla)
+            (True, kiyas), (False, False)}
+    for no in (1, 3):
+        assert any(a["istekler"] == list(islemler.ORNEK_ISTEKLER[no]) for a in planla)
 
 
 def test_repodaki_demo_kaydi_eksiksiz_oynar():

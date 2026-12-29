@@ -169,7 +169,8 @@ def _kosul_ekle(k: _Kurulum, bolum: Bolum, kosul: Kosul, e: cp_model.IntVar) -> 
         for g in gunler:
             baslangic = {}
             for s in SAATLER:
-                if s + uz - 1 <= SAATLER[-1]:
+                # blok günün içinde kalır ve öğle arasının iki yanına yayılmaz
+                if s + uz - 1 <= SAATLER[-1] and all(bolum.bitisik_mi(x) for x in range(s, s + uz - 1)):
                     baslangic[s] = m.new_bool_var(f"blok_{d}_{g}_{s}")
             # gunde en fazla bir blok
             m.add(sum(baslangic.values()) <= 1).only_enforce_if(e)
@@ -249,8 +250,8 @@ def _kalite_cezasi(k: _Kurulum, bolum: Bolum) -> tuple[cp_model.LinearExprT, int
             ys = [k.y[(d.id, g, s)] for s in SAATLER]
             baslar = []
             for i, y in enumerate(ys):
-                onceki = ys[i - 1] if i > 0 else 0
-                sonraki = ys[i + 1] if i + 1 < len(ys) else 0
+                onceki = ys[i - 1] if i > 0 and bolum.bitisik_mi(SAATLER[i - 1]) else 0
+                sonraki = ys[i + 1] if i + 1 < len(ys) and bolum.bitisik_mi(SAATLER[i]) else 0
                 b = m.new_bool_var(f"bas_{d.id}_{g}_{i}")  # blok baslangici
                 m.add(b >= y - onceki)
                 baslar.append(b)
@@ -264,7 +265,7 @@ def _kalite_cezasi(k: _Kurulum, bolum: Bolum) -> tuple[cp_model.LinearExprT, int
     return sum(terimler), ust
 
 
-def _kalite_hesapla(program: Program) -> int:
+def _kalite_hesapla(program: Program, bolum: Bolum) -> int:
     """Programin kalite cezasi: derslik degisimi + gun icindeki ek blok + tek saatlik parca."""
     saatler: dict[tuple[str, str], set[int]] = {}
     derslikler: dict[str, set[str]] = {}
@@ -273,8 +274,9 @@ def _kalite_hesapla(program: Program) -> int:
         derslikler.setdefault(a.ders_id, set()).add(a.derslik_id)
     ceza = sum(len(r) - 1 for r in derslikler.values())
     for kume in saatler.values():
-        ceza += max(0, sum(1 for s in kume if s - 1 not in kume) - 1)
-        ceza += sum(1 for s in kume if s - 1 not in kume and s + 1 not in kume)
+        bas = {s for s in kume if s - 1 not in kume or not bolum.bitisik_mi(s - 1)}  # blok başları
+        ceza += max(0, len(bas) - 1)
+        ceza += sum(1 for s in bas if s + 1 not in kume or not bolum.bitisik_mi(s))
     return ceza
 
 
@@ -389,6 +391,46 @@ def _degisimi_azalt(
     if durum not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return None
     return k, solver, solver.value(puan), durum == cp_model.OPTIMAL
+
+
+# Alışılmış bloklu ilk program için deterministik süre; bulununca durur (gerçek bölümde ~2 sn)
+TIPIK_BLOK_SINIRI = 6.0
+
+
+def _tipik_bloklu(
+    bolum: Bolum,
+    kosullar: list[Kosul],
+    zorunlular: list[int],
+    tercihler: list[int],
+    tercih_cezasi: int,
+    tohum: int,
+    num_workers: int,
+    imkansizlar: list[int] = (),
+    eski: set | None = None,
+    degisim_puani: int = 0,
+) -> tuple[_Kurulum, cp_model.CpSolver] | None:
+    """Dersleri bolumun alisilmis bloklariyla isleyen bir program; kalite asamasina iyi bir baslangic.
+
+    Buyuk bolumde kalite amaci tek basina saatleri zor topluyor (docs/GAZI_BOLUMU.md). Zorunlular,
+    tercih cezasi ve onceki programa yakinlik ayni kalir. Kullanicinin blok kosulu olan derse dokunulmaz.
+    Boyle bir program yoksa ya da surede bulunamazsa None.
+    """
+    if not bolum.tipik_blok:
+        return None
+    k = _sabitlenmis_kurulum(bolum, kosullar, zorunlular, tercihler, tercih_cezasi, imkansizlar)[0]
+    kosullu = {kosul.ders_id for kosul in kosullar if isinstance(kosul, DersBlok)}
+    for d in bolum.dersler:
+        if d.haftalik_saat in bolum.tipik_blok and d.id not in kosullu:
+            e = k.model.new_constant(1)
+            _kosul_ekle(k, bolum, DersBlok(ders_id=d.id, blok_uzunlugu=bolum.tipik_blok[d.haftalik_saat]), e)
+    if eski is not None:
+        k.model.add(_degisim_ifadeleri(k, bolum, eski)[0] <= degisim_puani)
+    solver = cp_model.CpSolver()
+    _parametreler(solver, 4 * TIPIK_BLOK_SINIRI, tohum, num_workers)
+    solver.parameters.max_deterministic_time = TIPIK_BLOK_SINIRI
+    if solver.solve(k.model) not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return None
+    return k, solver
 
 
 def _kaliteyi_iyilestir(
@@ -619,10 +661,22 @@ def coz(
             degisim_sure = time.monotonic() - degisim_baslangic
         kalite_cezasi, kalite_sure = None, 0.0
         if kalite:
-            kalite_cezasi = _kalite_hesapla(program)
+            kalite_cezasi = _kalite_hesapla(program, bolum)
         # Önceki program olduğu gibi kalabildiyse kalite aşamasının değiştirebileceği bir şey yoktur
         if kalite and (eski is None or _dilimler(program) != eski):
             kalite_baslangic = time.monotonic()
+            bloklu = _tipik_bloklu(
+                bolum, kosullar, zorunlular, tercihler, ceza, tohum, num_workers,
+                imkansizlar, eski, degisim_puani,
+            )
+            if bloklu is not None:
+                k2, solver2 = bloklu
+                aday = _program(k2, solver2)
+                if _kalite_hesapla(aday, bolum) < kalite_cezasi:
+                    program, kalite_cezasi = aday, _kalite_hesapla(aday, bolum)
+                    saglanmayan = [i for i in tercihler if not solver2.value(k2.e[i])]
+                    ceza = sum(kosullar[i].agirlik for i in saglanmayan)
+                    ilk = {anahtar: int(solver2.value(x)) for anahtar, x in k2.x.items()}
             iyi = _kaliteyi_iyilestir(
                 bolum, kosullar, zorunlular, tercihler, ilk, ceza, kalite_siniri_sn, tohum, num_workers,
                 imkansizlar, eski, degisim_puani,
@@ -633,7 +687,7 @@ def coz(
                 program2 = _program(k2, solver2)
                 saglanmayan2 = [i for i in tercihler if not solver2.value(k2.e[i])]
                 ceza2 = sum(kosullar[i].agirlik for i in saglanmayan2)
-                kalite2 = _kalite_hesapla(program2)
+                kalite2 = _kalite_hesapla(program2, bolum)
                 saat, saat2 = (_degisim_say(eski, _dilimler(p))[2:] if eski else () for p in (program, program2))
                 # Amac gercek cezanin ust siniri oldugu icin yeni program gercekte daha kotu
                 # olabilir; o zaman ilk program kalir.

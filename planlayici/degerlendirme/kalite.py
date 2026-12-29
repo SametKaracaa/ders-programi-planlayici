@@ -63,9 +63,9 @@ def program_kalitesi(bolum: Bolum, program: Program) -> dict[str, int]:
 
     parcali = tek = 0
     for kume in saatler.values():
-        bloklar = sum(1 for s in kume if s - 1 not in kume)
-        parcali += max(0, bloklar - 1)
-        tek += sum(1 for s in kume if s - 1 not in kume and s + 1 not in kume)
+        bas = {s for s in kume if s - 1 not in kume or not bolum.bitisik_mi(s - 1)}  # blok başları
+        parcali += max(0, len(bas) - 1)
+        tek += sum(1 for s in bas if s + 1 not in kume or not bolum.bitisik_mi(s))
     sonuc = {
         "derslik_degisimi": sum(len(r) - 1 for r in derslikler.values()),
         "parcali_gun": parcali,

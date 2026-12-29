@@ -2,7 +2,7 @@
  "surum": 1,
  "istem_surumu": "ad8c28f51d",
  "olusturma": "2026-12-08T23:24:45",
- "guncelleme": "2026-12-08T23:49:35",
+ "guncelleme": "2026-12-29T15:38:16",
  "kayitlar": {
   "09a2f732d7fece254f576ef936d3fdb66f0fc1adcad29ebded01c4ba3219c658": {
    "model": "gemma4:12b",
@@ -1032,6 +1032,314 @@
    "ozet": "3. Ahmet Hoca cuma günleri gelemiyor",
    "sure_sn": 8.44,
    "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "826a99da97ae1ebd89dbb293821e4379c12970754cd9782f48aac99cb53d3d9a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Hüseyin Hoca sadece salı ve çarşamba günleri gelebiliyor.",
+   "sure_sn": 5.58,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H8\", \"gunler\": [\"Salı\", \"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Hüseyin Hoca sadece salı ve çarşamba günleri gelebiliyor.\"}]}"
+  },
+  "7ad9978f69eb6695a6393f2bdd3e6aa12ee9331fe6e750194b46571cb57be552": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 4.41,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "1e7c6c641a2546f8a4c26857bf6f231a348fe76dcb0497dd7282eb07a4acb56a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Arıkan Hoca'nın dersleri öğleden sonra olsun.",
+   "sure_sn": 5.79,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H20\", \"gunler\": null, \"saatler\": [13, 14, 15, 16], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Arıkan Hoca'nın dersleri öğleden sonra olsun\"}]}"
+  },
+  "1f9954aead374596ec458b8390eaa0c300ae3e0e29eed17590457cc3bbc3728d": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 1.98,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "c49a3037010591002a597c9937f439c673ff2b7c644e62b3665156ed5e301017": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Nurettin Hoca pazartesi günleri gelemiyor.",
+   "sure_sn": 5.08,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H19\", \"gunler\": [\"Pazartesi\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Nurettin Hoca pazartesi günleri gelemiyor\"}]}"
+  },
+  "f57c27b1bb562e79dfb63db978fad99f78866c27c05977f78bffb7440850dd99": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 1.94,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "cee965edf71fc6760bbf5dd948f35140642406646c0d1a852d7beb6e2a5243c8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Yapay Zekaya Giriş dersi mutlaka Samsung Lab'da yapılsın.",
+   "sure_sn": 4.77,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_derslik\", \"ders_id\": \"BMT436\", \"derslik_id\": \"SLAB\", \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Yapay Zekaya Giriş dersi mutlaka Samsung Lab'da yapılsın\"}]}"
+  },
+  "36ec6b91bf84e78168ab02351fcd9010810932000bcedd245fcd8fdc43d14169": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 1.88,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "75b2dd53d100424a8363a89d740adc7b64c5689b0b5dad1f704e03d8e24d0fa1": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Adem Hoca salı günleri gelemiyor.",
+   "sure_sn": 5.0,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H12\", \"gunler\": [\"Salı\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Adem Hoca salı günleri gelemiyor.\"}]}"
+  },
+  "d8288fe98828b88cce46a482c5e55d65067eb7e63d0ce29c8c7b06459b5eccdc": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 1.84,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "b36c85589f2346c2cd88c7ea7d9964adc2b46d8405d775eecaf96c9bf249df3b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Bulanık Mantık dersi ikişer saatlik bloklar halinde işlensin.",
+   "sure_sn": 4.42,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_blok\", \"ders_id\": \"BMT412\", \"blok_uzunlugu\": 2, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Bulanık Mantık dersi ikişer saatlik bloklar halinde işlensin\"}]}"
+  },
+  "02beb490e0808258780c01a4368578a61c1c27fe509db9df4dec6f810d566075": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 1.77,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "b50e0323b397afc4f8fe59d02d7949ae1150b178104963db140270e3c8909628": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Cemal Hoca günde en fazla 4 saat ders versin.",
+   "sure_sn": 4.64,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H13\", \"max_saat\": 4, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Cemal Hoca günde en fazla 4 saat ders versin\"}]}"
+  },
+  "575067df7f29a0cc3f10445014d5db88e2e6d45fd4a79467756118df70dde8fc": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 1.91,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "fda1dee8d378fb02b07379cce710b9a8731d971688200ec5f88ed478f74d5cfa": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. Cemal Hoca günde en fazla 4 saat ders versin.",
+   "sure_sn": 227.27,
+   "cevap": "{\"cozum_var\": true, \"aciklama\": \"\", \"atamalar\": [{\"ders_id\": \"BMT103-A1\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT103-A1\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT103-A1\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT103-A1\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT105-A1\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"B01\"}, {\"ders_id\": \"BMT105-A1\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"B01\"}, {\"ders_id\": \"BMT103-A2\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT103-A2\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT103-A2\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT103-A2\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT105-A2\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"B06\"}, {\"ders_id\": \"BMT105-A2\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"B06\"}, {\"ders_id\": \"BMT201-A1\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"B15\"}, {\"ders_id\": \"BMT201-A1\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"B15\"}, {\"ders_id\": \"BMT201-A1U\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT201-A1U\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT205-A1\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT205-A1\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT205-A1\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT205-A1U\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT205-A1U\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT209-A1\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT209-A1\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT209-A1\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT209-A1\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT201-A2\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT201-A2\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT201-A2U\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"BMT201-A2U\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"BMT205-A2\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT205-A2\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT205-A2\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT205-A2U\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"BMT205-A2U\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"BMT209-A2\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT209-A2\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT209-A2\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT209-A2\", \"gun\": \"Cuma\", \"saat\": 16, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT303-A1\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT303-A1\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT303-A1\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT303-A1\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT305-A1\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"B01\"}, {\"ders_id\": \"BMT305-A1\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"B01\"}, {\"ders_id\": \"BMT305-A1\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"B01\"}, {\"ders_id\": \"BMT311-A1\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"B15\"}, {\"ders_id\": \"BMT311-A1\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"B15\"}, {\"ders_id\": \"BMT311-A1U\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT311-A1U\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT313-A1\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT313-A1\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT313-A1\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT313-A1\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT315-A1\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"B06\"}, {\"ders_id\": \"BMT315-A1\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"B06\"}, {\"ders_id\": \"BMT315-A1U\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT315-A1U\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT317-A1\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"MLAB\"}, {\"ders_id\": \"BMT317-A1\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"MLAB\"}, {\"ders_id\": \"BMT317-A1\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"MLAB\"}, {\"ders_id\": \"BMT303-A2\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT303-A2\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT303-A2\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT303-A2\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT305-A2\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT305-A2\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT305-A2\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT311-A2\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"B15\"}, {\"ders_id\": \"BMT311-A2\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"B15\"}, {\"ders_id\": \"BMT311-A2U\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT311-A2U\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT313-A2\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT313-A2\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT313-A2\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT313-A2\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"B101\"}, {\"ders_id\": \"BMT315-A2\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"B06\"}, {\"ders_id\": \"BMT315-A2\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"B06\"}, {\"ders_id\": \"BMT315-A2U\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT315-A2U\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT317-A2\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"MLAB\"}, {\"ders_id\": \"BMT317-A2\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"MLAB\"}, {\"ders_id\": \"BMT317-A2\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"MLAB\"}, {\"ders_id\": \"BMT313-A3\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT313-A3\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT313-A3\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT313-A3\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"B108\"}, {\"ders_id\": \"BMT412\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT412\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT412\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT412\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT416\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT416\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT416\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT416\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT426\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT426\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT426\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT426\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"LAB6\"}, {\"ders_id\": \"BMT436\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"Samsung Lab\"}, {\"ders_id\": \"BMT436\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"Samsung Lab\"}, {\"ders_id\": \"BMT436\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"Samsung Lab\"}, {\"ders_id\": \"BMT436\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"Samsung Lab\"}, {\"ders_id\": \"BMT438\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT438\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT438\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT438\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"SLAB\"}, {\"ders_id\": \"BMT444\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT444\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT444\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT444\", \"gun\": \"Cuma\", \"saat\": 16, \"derslik_id\": \"LAB2\"}, {\"ders_id\": \"BMT446\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT446\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT446\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"LAB5\"}, {\"ders_id\": \"BMT448\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT448\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT448\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB3\"}, {\"ders_id\": \"BMT448\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB3\"}]}"
+  },
+  "f10407fdacbc7062dfed3c0eea7771ea20b7f5e20f37db2d1080c288f724ec71": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: İsmail Hoca sadece pazartesi ve salı günleri gelebiliyor.",
+   "sure_sn": 7.89,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H14\", \"gunler\": [\"Pazartesi\", \"Salı\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"İsmail Hoca sadece pazartesi ve salı günleri gelebiliyor.\"}]}"
+  },
+  "644eeea5a8b319554d09d49d049093fc33b40989c2849ab9056407e4f74f1805": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 9.49,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "dbd5b0472a1d1151f13d61a592b44879596c66d515a03b7c0eae2ffbe2715e31": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: İsmail Hoca günde en fazla 4 saat ders versin, bu zorunlu.",
+   "sure_sn": 5.21,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H14\", \"max_saat\": 4, \"zorunlu\": true, \"agirlik\": 10, \"kaynak_metin\": \"İsmail Hoca günde en fazla 4 saat ders versin, bu zorunlu.\"}]}"
+  },
+  "666f65d7f186fcdec6218b24d1849fd0d8f5b553f64f904c75387950022e13bb": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 1.97,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "b90109d4f9869ff92ccff6da3a68d357d22e0fef4cc86b9c5ca40284d3e41af8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Yusuf Hoca cuma günleri gelemiyor.",
+   "sure_sn": 5.73,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H5\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Yusuf Hoca cuma günleri gelemiyor\"}]}"
+  },
+  "643ce8120a1c8c41da4dd4b1eaaf2161adcbb05872c3a93959e467f2b1cd4033": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 2.04,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "d2f122b6a167ffd27f50497e8e0f52b1bd522d6d7c48b2a854544cbab7daba99": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 10, \"kaynak_metin\": \"İsmail Hoca günde en fazla 4 saat ders versin, bu zorunlu.\", \"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"ho",
+   "sure_sn": 32.2,
+   "cevap": "{\n  \"aciklama\": \"İsmail Hoca'nın (H14) ders yükü ile kısıtlamaları çelişiyor. Hoca sadece Pazartesi ve Salı günleri gelebiliyor (toplam 2 gün) ve günde en fazla 4 saat ders verebiliyor (toplam 8 saat kapasite). Ancak ders listesinde H14'un verdiği dersler (BMT205-A2 ve BMT205-A2U) toplamda 5 saat (3+2) tutmaktadır. Bu derslerin tamamı Pazartesi ve Salı günlerine sığdırılmaya çalışıldığında, derslerin blok yapısı veya diğer derslerle çakışmaları nedeniyle mevcut kısıtlar altında yerleştirilememektedir.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"İsmail Hoca'nın günlük maksimum ders saati 5'e çıkarılsın.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 10,\n        \"kaynak_metin\": \"İsmail Hoca günde en fazla 4 saat ders versin, bu zorunlu.\",\n        \"tip\": \"gunluk_max_saat\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H14\",\n        \"max_saat\": 5\n      }\n    },\n    {\n      \"metin\": \"İsmail Hoca'nın ders yükü tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "be578ec4fa4d24cd296d34ee9ce64a594684c03dce8c4cb232ab3c2542e75e30": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Doç. Dr. İsmail Atacak (H14): günde en çok 4 saat\", \"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hede",
+   "sure_sn": 33.38,
+   "cevap": "{\n  \"aciklama\": \"Doç. Dr. İsmail Atacak (H14) için hem Pazartesi hem de Salı günleri ders vermesi isteniyor, ancak bu iki güne toplamda 6 saatlik ders yükü (BMT205-A2: 3 saat, BMT205-A2U: 2 saat, BMT412: 4 saat, BMT446: 3 saat gibi dersler dahil) düşmektedir. Günde en fazla 4 saat sınırı, bu derslerin iki güne sığdırılmasını engellemektedir.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"H14'ün günde en çok 4 saat ders verme sınırı 6 saate çıkarılsın.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Doç. Dr. İsmail Atacak (H14): günde en çok 4 saat\",\n        \"tip\": \"gunluk_max_saat\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H14\",\n        \"max_saat\": 6\n      }\n    },\n    {\n      \"metin\": \"H14'ün dersleri için Pazartesi ve Salı dışındaki günlere de izin verilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Doç. Dr. İsmail Atacak (H14): dersler yalnızca Pazartesi, Salı günleri\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H14\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Salı\",\n          \"Çarşamba\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"H14'ün günde en çok 4 saat ders verme sınırı tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "98ffbf494a2b36e9b8ba9fbb9c9cc3da84b747f93971136d07c23689ce0f2e3a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Adem Hoca sadece cuma günleri gelebiliyor.",
+   "sure_sn": 7.32,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H12\", \"gunler\": [\"Pazartesi\", \"Salı\", \"Çarşamba\", \"Perşembe\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Adem Hoca sadece cuma günleri gelebiliyor.\"}]}"
+  },
+  "3765d13df4e967faab3e2e77114a22c8efc3a20a781cc35961089933692460c8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 6.65,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "2ecb47236fa6e1d3172b83875cc6a29fe716bb6fdd2785547b0543c64b378240": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 3. sınıf A1 şubesinin cuma günü boş olsun, kesinlikle.",
+   "sure_sn": 7.01,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G3A1\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"3. sınıf A1 şubesinin cuma günü boş olsun, kesinlikle.\"}]}"
+  },
+  "6bea0399a1b0826e2d561c7d3698a32b3fd3a8e9f3ddaadc509ea2ed95875648": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 19.47,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "575cb14009d5022e34dea28b35e925bb4ed06972ca495662ac95572c3e5b25f6": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Ayhan Hoca perşembe günleri gelemiyor.",
+   "sure_sn": 5.83,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H1\", \"gunler\": [\"Perşembe\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Ayhan Hoca perşembe günleri gelemiyor\"}]}"
+  },
+  "32140c547392d2a696ee6e85fd8234e1dc215ea4dc08e9fe12131df83e58982c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 5.27,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "c23c4ceba19043361ac88d5f97a935f9e0374d05915ae86805d1f2d8ed3d6738": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"3. sınıf A1 şubesinin cuma günü boş olsun, kesinlikle.\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G3A1\", \"gunle",
+   "sure_sn": 27.44,
+   "cevap": "{\n  \"aciklama\": \"Adem Hoca (H12) sadece Cuma günü ders verebiliyor (Pazartesi-Perşembe yasak), ancak 3. sınıf A1 grubu (G3A1) için Cuma günü tamamen boş bırakılması isteniyor. G3A1 grubunun derslerinden biri olan 'Algoritmalar' (BMT317-A1) dersi Adem Hoca tarafından verildiği için, bu dersin Cuma günü işlenmesi gerekiyor ancak grubun Cuma günü boş olma kuralı buna engel oluyor.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"3. sınıf A1 şubesinin Cuma günü boş olma koşulu tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"Adem Hoca için Pazartesi-Perşembe yasak kuralı gevşetilerek Çarşamba günü de ders verebilmesi sağlansın.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Adem Hoca sadece cuma günleri gelebiliyor.\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H12\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Salı\",\n          \"Perşembe\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_yasak\"\n      }\n    }\n  ]\n}"
+  },
+  "4a43bc8461f8815b5f0113925d45a4cf3848580ff5afb63471d390e1e388d006": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"3. Sınıf A1 şubesi (G3A1): Cuma, bütün gün ders olmasın\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G3A1\", \"gunl",
+   "sure_sn": 24.09,
+   "cevap": "{\n  \"aciklama\": \"Doç. Dr. Adem Tekerek (H12) sadece Cuma günü ders verebiliyor, ancak 3. Sınıf A1 şubesi (G3A1) grubunun Cuma günü hiçbir dersi olmaması isteniyor. H12'nin G3A1 grubuna verdiği 'Algoritmalar (A1)' dersi (haftalık 3 saat) bu iki kısıtlamayı aynı anda karşılamayı imkansız kılıyor.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Doç. Dr. Adem Tekerek'in derslerini Cuma dışındaki günlere de yayabiliriz.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Doç. Dr. Adem Tekerek (H12): dersler yalnızca Cuma günleri\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H12\",\n        \"gunler\": [\n          \"Cuma\",\n          \"Perşembe\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"3. Sınıf A1 şubesinin Cuma günü ders görme kısıtlaması tercihe çevrilebilir.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "cb4bce9344100f674201d5d975d021365b4fffb38337504730f8648c7eb01ec5": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Murat Hoca cuma günleri gelemiyor.",
+   "sure_sn": 6.47,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H10\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Murat Hoca cuma günleri gelemiyor.\"}]}"
+  },
+  "f037158cb71826d615784ff37dae139443fc3886639e14862eb6428418e62fdb": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 4.33,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "531837f347791d36d67a13b0c037310bf93b32db7c37a300b0827caeab0bd415": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Esra Hoca'nın dersleri mümkünse sabah olsun.",
+   "sure_sn": 5.5,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H18\", \"gunler\": null, \"saatler\": [9, 10, 11, 12], \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"Esra Hoca'nın dersleri mümkünse sabah olsun.\"}]}"
+  },
+  "c37df6cba45f5768de926805ca31ab6598bfb370c8418262295c9b3c18086d8c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 3.87,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "7dd0fd3024f64ee794ec1332599bafdc618b29c0890a67d000ee0996400c1069": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Fuat Hoca tercihen pazartesi günü ders vermesin.",
+   "sure_sn": 5.93,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H16\", \"gunler\": [\"Pazartesi\"], \"saatler\": null, \"zorunlu\": false, \"agirlik\": 3, \"kaynak_metin\": \"Fuat Hoca tercihen pazartesi günü ders vermesin.\"}]}"
+  },
+  "4daf1dd8b0b58af922e2109303690bb010ab4ce452080087428524d2441dd9ca": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 12.49,
+   "cevap": "{\"uygun\": false, \"sorunlar\": [\"Hoca ID'si yanlış: Fuat Türk (H16) değil, Doç. Dr. Fuat Türk H16 olarak doğru ancak sistemde H16 olarak tanımlı. Ancak istekteki 'Fuat Hoca' ifadesi için doğru eşleşme H16'dır. Sorun: H16 doğru ancak sistemde H16 Doç. Dr. Fuat Türk olarak mevcut. Beklenen ID H16'dır, ancak çıkarılan koşul doğru görünüyor. Tekrar kontrol: H16 Doç. Dr. Fuat Türk. Doğru eşleşme.\"] }"
+  },
+  "a72f3d39efe969c020e05f13df66e0ac2f33276dee095436dd735e136fe20aee": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "Bu sorunları düzelterek isteğin koşullarını yeniden, yalnızca JSON olarak yaz.",
+   "sure_sn": 5.94,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H16\", \"gunler\": [\"Pazartesi\"], \"saatler\": null, \"zorunlu\": false, \"agirlik\": 3, \"kaynak_metin\": \"Fuat Hoca tercihen pazartesi günü ders vermesin.\"}]}"
+  },
+  "5e1ad99973d2753a71f87b3e3ce0a5dba78bd0a9c2d6015a00c35b43054f1269": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Murat Hoca cuma günleri gelemiyor",
+   "sure_sn": 5.8,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H10\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Murat Hoca cuma günleri gelemiyor\"}]}"
+  },
+  "e28b146dd4109574d8da955b2b14a4068161b0e26d1143f7cc5fe2ad87c8ea81": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 4.63,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "9c9b4088511a41b554f86cd0fcc40de0d3e9e523c451c0eb61cb4c4f1fffdd69": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 2. sınıfların dersleri mümkünse sabah olsun",
+   "sure_sn": 9.11,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G2A1\", \"gunler\": null, \"saatler\": [9, 10, 11, 12], \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"2. sınıfların dersleri mümkünse sabah olsun\"}, {\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G2A2\", \"gunler\": null, \"saatler\": [9, 10, 11, 12], \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"2. sınıfların dersleri mümkünse sabah olsun\"}]}"
+  },
+  "37e3e2661b84202779bc1392337917b8dd653e7629513b2beb2c44644477681d": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 3.94,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "adf87d956385b31214dd040d56661834fa5dd7c1af747179719d590bc949dc7b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Yapay Zekaya Giriş ikişer saat blok halinde işlensin",
+   "sure_sn": 3.92,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_blok\", \"ders_id\": \"BMT436\", \"blok_uzunlugu\": 2, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Yapay Zekaya Giriş ikişer saat blok halinde işlensin\"}]}"
+  },
+  "f0e0bb7959d6d17a538973eab80080de1386d88bee21b646409d4a61017fa18c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 2.75,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
   }
  }
 }

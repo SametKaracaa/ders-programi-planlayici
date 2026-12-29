@@ -7,29 +7,29 @@
 // kurulunca ona eklenecek istek, [senaryo, sıra] (senaryoların bütün istekleri demo kaydında var).
 const DEMOLAR = [
   {
-    ad: "Türkçe istekten programa", ornek: 1,
+    ad: "Türkçe istekten programa", ornek: 3,
     aciklama: "Serbest yazılmış üç cümle koşula çevrilir, çözücü programı kurar. Zorunlu ile “mümkünse” ayrılır.",
   },
   {
-    ad: "Program hazır, yeni istek geldi", ornek: 1, sonra: ["S1", 0],
+    ad: "Program hazır, yeni istek geldi", ornek: 3, sonra: ["GS1", 0],
     aciklama: "Önce üç istekle program kurulur, sonra bir istek daha gelir. Program baştan kurulmaz; olabildiğince az ders yer değiştirir.",
   },
   {
-    ad: "Birlikte sağlanamayan istekler", senaryo: "S4",
+    ad: "Birlikte sağlanamayan istekler", senaryo: "GS3",
     aciklama: "Çözücü çelişen çifti ve yeten en küçük gevşetmeyi bulur; uzlaştırıcı ajan açıklar ve öneri yazar, çözücü her öneriyi dener.",
     llmsiz: "Çözücü çelişen çifti ve her koşul için programı kurduran en küçük gevşetmeyi bulur.",
   },
   {
-    ad: "Zincir ile sadece LLM yan yana", senaryo: "S7", kiyas: true,
+    ad: "Zincir ile sadece LLM yan yana", senaryo: "GS2", kiyas: true,
     aciklama: "Aynı model aynı isteklerin programını bir de çözücüsüz yazar; kural ihlalleri sayılır.",
   },
   {
     ad: "Başka bölüm, aynı sistem", senaryo: "ES4",
-    aciklama: "Elektrik-Elektronik Mühendisliği'nin dersleri ve hocalarıyla; istemlerde hiçbir şey değişmeden.",
-    llmsiz: "Aynı çözücü, Elektrik-Elektronik Mühendisliği'nin dersleri ve hocalarıyla.",
+    aciklama: "Ölçümlerin yapıldığı kurgusal bölümlerden biri (Elektrik-Elektronik); istemlerde hiçbir şey değişmeden.",
+    llmsiz: "Aynı çözücü, ölçümlerin yapıldığı kurgusal bölümlerden biriyle (Elektrik-Elektronik).",
   },
   {
-    ad: "LLM'siz: yalnızca çözücü", senaryo: "S6", altin: true,
+    ad: "LLM'siz: yalnızca çözücü", senaryo: "GS5", altin: true,
     aciklama: "Senaryonun elle etiketlenmiş koşulları doğrudan çözücüye verilir. Tercihler ve ağırlıkları burada görünür.",
   },
   {
@@ -62,6 +62,7 @@ function demolariCiz() {
     : kayittanMi()
       ? "Bir karta tıklayın; form dolar ve çalışır. LLM'in cevapları kayıttan gelir, çözücü şimdi bu bilgisayarda çalışır."
       : "Bir karta tıklayın; form dolar ve çalışır. Ya da soldan kendi isteklerinizi yazın.";
+  $("#baslangic-not").textContent += " Gazi BM'de dersler ve hocalar gerçek, istekler örnektir; hocaların gerçek istekleri değildir.";
   doldur($("#demolar"), DEMOLAR.map((d) => {
     const s = d.senaryo && D.senaryolar.find((x) => x.id === d.senaryo);
     const istekler = s ? s.istekler : d.ornek ? ornekIstekler(d.ornek) : [];

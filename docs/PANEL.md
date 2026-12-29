@@ -52,8 +52,8 @@ python -m planlayici.panel --kayittan
 ```
 
 LLM'e gidecek her soru `veriler/demo_kaydi.json`'dan cevaplanır. Bu kayıt gemma4:12b ile, düşünme
-kapalıyken yapıldı. Kayıtta S1–S8 ve ES1–ES6'nın istekleri ile paneldeki üç örnek istek var.
-Öz-kontrol ve kıyas her bileşimde oynar. Çelişkili senaryolarda altın koşullarla **LLM'e açıklat**
+kapalıyken yapıldı. Kayıtta GS1–GS5, S1–S8 ve ES1–ES6'nın istekleri ile paneldeki örnek istekler var.
+Öz-kontrol her bileşimde oynar; kıyas kurgusal bölümlerde her zaman, Gazi BM'de yalnızca GS2'de. Çelişkili senaryolarda altın koşullarla **LLM'e açıklat**
 da kayıtta. Hazır programa aynı bölümün kayıttaki herhangi bir isteği eklenebilir: her istek LLM'e
 ayrı gittiği için cevabı aynıdır.
 
@@ -61,7 +61,8 @@ ayrı gittiği için cevabı aynıdır.
 - Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar; sonucun üstünde "LLM (kayıttan)".
 - Her cevap, kaydedilirken sürdüğü kadar bekletilir; akış canlıdaki gibi izlenir. Beklemek istemezseniz
   Ayarlar'da **Kayıttaki hızda oynat**'ı kapatın, cevaplar anında gelir. Gösterilen LLM süreleri iki
-  durumda da kaydın yapıldığı bilgisayarınkidir (RTX 5070 Ti).
+  durumda da kaydın yapıldığı bilgisayarınkidir: kurgusal bölümler RTX 5070 Ti'de, Gazi BM RTX 4070
+  laptopta kaydedildi. GS2'nin kıyası kayıttaki hızda yaklaşık 4 dakika sürer; beklememek için hızı kapatın.
 - Kayıtta olmayan bir istek açık bir hatayla durur (*"Bu istek kayıtta yok"*); uydurma cevap yok.
 - Model belleğe yüklenmez: **Modeli ısıt** bu kipte kapalıdır.
 - Deney komutları kaydı hiç okumaz; raporun sayıları canlı modelle ölçüldü.
@@ -80,10 +81,10 @@ da kayıttan açılır. Kaydı yenilemek, kendi akışlarınızı kaydetmek ve k
 |---|---|---|
 | Türkçe istekten programa | üç serbest cümle, koşullar, program | gerekir |
 | Program hazır, yeni istek geldi | aynı üç cümleyle program kurulur, sonra dördüncü istek eklenir; hangi derslerin yer değiştirdiği | gerekir |
-| Birlikte sağlanamayan istekler | S4: çelişen çift, çözücünün bulduğu en küçük gevşetmeler, uzlaştırıcının önerileri ve denemesi | gerekir |
-| Zincir ile sadece LLM yan yana | S7: aynı model programı bir de tek başına yazar, ihlalleri sayılır | gerekir |
-| Başka bölüm, aynı sistem | ES4: Elektrik-Elektronik Mühendisliği | gerekir |
-| LLM'siz: yalnızca çözücü | S6'nın elle etiketlenmiş koşulları doğrudan çözücüye | gerekmez |
+| Birlikte sağlanamayan istekler | GS3: çelişen çift, çözücünün bulduğu en küçük gevşetmeler, uzlaştırıcının önerileri ve denemesi | gerekir |
+| Zincir ile sadece LLM yan yana | GS2: aynı model programı bir de tek başına yazar, ihlalleri sayılır | gerekir |
+| Başka bölüm, aynı sistem | ES4: ölçümlerin yapıldığı kurgusal Elektrik-Elektronik bölümü | gerekir |
+| LLM'siz: yalnızca çözücü | GS5'in elle etiketlenmiş koşulları doğrudan çözücüye | gerekmez |
 | Koşullarla oynamak | boş program; koşulları formla siz eklersiniz | gerekmez |
 
 LLM kapalıysa senaryo kartları altın koşullarla çalışır; model gerektiren üç kart (ilk ikisi ve kıyas)
@@ -302,7 +303,8 @@ tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki ge
   bir adla gelen istekler de reddedilir (tarayıcı üzerinden yerel sunuculara yapılan DNS rebinding
   saldırısına karşı).
 - İnternete bağlanmaz. LLM çağrıları yalnızca `.env`'deki LLM sunucusuna (varsayılan yerel Ollama)
-  gider. Veriler kurgusaldır.
+  gider. Gazi BM'nin dersleri ve hocaları gerçek, örnek istekler uydurma; öteki iki bölüm kurgusal
+  ([GAZI_BOLUMU.md](GAZI_BOLUMU.md)).
 - `--host 0.0.0.0` ağdaki başka cihazlara açar; panelde kimlik doğrulama olmadığı için yalnızca
   güvendiğiniz ağda kullanın ([KURULUM.md](KURULUM.md), "Aynı ağdaki başka bilgisayardan açmak").
 - Son çalıştırmalar, tema ve ayarlar yalnızca o tarayıcıda saklanır; liste **Listeyi temizle** ile silinir.
@@ -350,7 +352,7 @@ Uç noktalar (`sunucu.py`'nin başında da yazılı):
 | Uç nokta | İş |
 |---|---|
 | `GET /api/durum`, `GET /api/llm` | LLM sunucusu, modeller, bellekteki modeller (GPU payı, bağlam), kayıttan oynatma; bölümler, örnek istekler, süren iş |
-| `GET /api/bolum/<no>`, `GET /api/senaryolar` | Bölüm verisi; S1–S8, ES1–ES6 |
+| `GET /api/bolum/<no>`, `GET /api/senaryolar` | Bölüm verisi (3: Gazi BM, 1 ve 2: kurgusal); GS1–GS5, S1–S8, ES1–ES6 |
 | `GET /api/sonuclar?etiket=faz3,faz4` | Deney sonuçlarının özeti |
 | `GET /api/deney?set=yorumlama&etiket=faz3,faz4` | Bir setin örnek ya da senaryo dökümü (`yorumlama`, `yorumlama2`, `gelistirme`, `senaryo`, `senaryo2`) |
 | `GET /api/istemler/<no>` | Ajanların o bölüm için kurulan istemleri ve şemaları |

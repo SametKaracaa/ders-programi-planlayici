@@ -7,6 +7,9 @@ LLM ajanları yapılandırılmış koşullara dönüştürür ve doğrular. Bu k
 **uzlaşma önerileri** sunar; her öneri çözücüyle denenir, işe yarayanlar tek tıkla uygulanır.
 Program hazırken yeni bir istek gelirse baştan kurulmaz: olabildiğince az ders yer değiştirir.
 
+Panel, bölümümüzün **2026-2027 güz döneminin gerçek dersleri ve hocalarıyla** açılır; neyin gerçek, neyin
+tahmin olduğu [docs/GAZI_BOLUMU.md](docs/GAZI_BOLUMU.md)'de. Ölçümler iki kurgusal bölümle yapıldı.
+
 Sistemin başarısı, **yalnızca LLM kullanan** bir yaklaşımla karşılaştırılarak ölçülür:
 
 - **Yorumlama doğruluğu:** Türkçe isteklerin doğru koşula çevrilme oranı

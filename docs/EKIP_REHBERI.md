@@ -30,7 +30,7 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
   [BELIRSIZLIK.md](BELIRSIZLIK.md)
 - Tek komutla kurulum (Windows, macOS, Linux), kurulum denetimi, Ollama'sız demo için kayıttan
   oynatma ve GitHub'da otomatik testler (CI). [KURULUM.md](KURULUM.md)
-- 299 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
+- 314 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
   macOS ve Linux'ta 1).
 
 **Kalanlar.** Kod tarafında bekleyen iş yok; kalanlar insan işi:
@@ -91,7 +91,7 @@ Betiğin yaptıkları:
 
 İndirmeden ya da sistem ayarını değiştirmeden önce sorar. Sonunda paneli açın: `.\baslat.cmd`.
 
-- Testlerde `297 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
+- Testlerde `312 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
 - `ozellik/yeniden-planlama`, PR'lar birleşene kadar her şeyin (panelin son hâli, doğrulanmış öneriler
   ve kurulum dahil) bir arada olduğu dal.
   - Önceden kurduysanız: `git fetch`, `git switch ozellik/yeniden-planlama`, `git pull`, sonra

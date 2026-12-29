@@ -50,9 +50,9 @@ def test_bolum_ve_senaryolar():
     assert sum(g["saat"] for g in b1["gruplar"]) == 40
     assert all(d["uygun_derslikler"] for d in b1["dersler"] + b2["dersler"])
     kimlikler = [s["id"] for s in islemler.senaryolar()]
-    assert kimlikler[:8] == [f"S{i}" for i in range(1, 9)] and kimlikler[8:] == [f"ES{i}" for i in range(1, 7)]
+    assert kimlikler == [f"GS{i}" for i in range(1, 6)] + [f"S{i}" for i in range(1, 9)] + [f"ES{i}" for i in range(1, 7)]
     with pytest.raises(islemler.PanelHatasi):
-        islemler.bolum_sozlugu(3)
+        islemler.bolum_sozlugu(9)
 
 
 def test_coz_cozulebilir_senaryo():
@@ -404,10 +404,10 @@ def test_sunucu_sayfalar_ve_veri(sunucu):
     for ad in ("/panel.css", "/panel.js", "/akis.js", "/program.js", "/baslangic.js", "/deney.js", "/sistem.js"):
         assert _istek(sunucu, ad)[0] == 200, ad
     kod, durum = _json(sunucu, "/api/durum")
-    assert kod == 200 and [b["no"] for b in durum["bolumler"]] == [1, 2] and not durum["llm_isi_suruyor"]
+    assert kod == 200 and [b["no"] for b in durum["bolumler"]] == [3, 1, 2] and not durum["llm_isi_suruyor"]
     assert durum["suren_is"] is None and durum["model_gb"]["gemma4:12b"][1] > 8  # Sistem sekmesindeki bellek
-    assert durum["ornek_istekler"] == {"1": list(islemler.ORNEK_ISTEKLER[1]), "2": []}
-    assert len(_json(sunucu, "/api/senaryolar")[1]) == 14
+    assert durum["ornek_istekler"] == {"1": list(islemler.ORNEK_ISTEKLER[1]), "2": [], "3": list(islemler.ORNEK_ISTEKLER[3])}
+    assert len(_json(sunucu, "/api/senaryolar")[1]) == 19
     assert _json(sunucu, "/api/bolum/2")[1]["toplam_saat"] == 50
     assert _json(sunucu, "/api/sonuclar")[1]["dosya_sayisi"] == 0
 

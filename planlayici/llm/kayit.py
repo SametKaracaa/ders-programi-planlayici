@@ -216,8 +216,8 @@ class OynatanIstemci(LLMIstemci):
             istek = _ozet(mesajlar)
             self.eksik.append(istek)
             raise KayitHatasi(
-                f"Bu istek kayıtta yok (kayıttan oynatma, {self.model}): '{istek[:80]}'. Kayıtta S1–S8 ve "
-                "ES1–ES6 senaryoları ile örnek istekler var. Yeni bir istek için canlı model gerekir: paneli "
+                f"Bu istek kayıtta yok (kayıttan oynatma, {self.model}): '{istek[:80]}'. Kayıtta GS1–GS5, "
+                "S1–S8 ve ES1–ES6 senaryoları ile örnek istekler var. Yeni bir istek için canlı model gerekir: paneli "
                 "--kayittan olmadan açın (.env'de LLM_KAYIT=oynat satırı varsa silin)."
             )
         self.cagri_sayisi += 1
@@ -251,7 +251,8 @@ def demo_akislari() -> list[dict]:
     (doğrulayıcının sorusu yalnızca açıkken gider). LLM kıyası ve uzlaştırıcı ise isteklerin ya da
     koşulların tamamını tek istemde gönderir; onlar senaryonun kendi listesiyle kaydedilir. Panelde
     örnek istekler tıklama sırasıyla eklendiği için kıyas, örnek isteklerin her alt kümesi ve sırası
-    için ayrıca kaydedilir (yorumlamaları zaten kayıtta; yeni olan yalnızca kıyasın sorusu).
+    için ayrıca kaydedilir (yorumlamaları zaten kayıtta; yeni olan yalnızca kıyasın sorusu). Gerçek
+    bölümde (3) kıyas yalnızca KIYASI_KAYITLI senaryolarda kaydedilir: programı büyük, kıyası uzun sürer.
     """
     from itertools import permutations
 
@@ -259,8 +260,9 @@ def demo_akislari() -> list[dict]:
 
     akislar: list[dict] = []
     for s in islemler.senaryolar():
-        akislar.append({"ad": f"{s['id']} · öz-kontrol açık · kıyas", "tur": "planla", "bolum": s["bolum"],
-                        "istekler": s["istekler"], "llm_kontrol": True, "kiyas": True})
+        kiyas = s["bolum"] in islemler.OLCULEN_BOLUMLER or s["id"] in islemler.KIYASI_KAYITLI
+        akislar.append({"ad": f"{s['id']} · öz-kontrol açık" + (" · kıyas" if kiyas else ""), "tur": "planla",
+                        "bolum": s["bolum"], "istekler": s["istekler"], "llm_kontrol": True, "kiyas": kiyas})
         akislar.append({"ad": f"{s['id']} · öz-kontrol kapalı", "tur": "planla", "bolum": s["bolum"],
                         "istekler": s["istekler"], "llm_kontrol": False, "kiyas": False})
         if not s["cozulebilir"]:
@@ -268,11 +270,13 @@ def demo_akislari() -> list[dict]:
                             "bolum": s["bolum"], "kosullar": s["beklenen_kosullar"]})
     for bolum, istekler in islemler.ORNEK_ISTEKLER.items():
         if istekler:
-            akislar.append({"ad": f"bölüm {bolum} örnek istekleri · öz-kontrol açık · kıyas", "tur": "planla",
-                            "bolum": bolum, "istekler": list(istekler), "llm_kontrol": True, "kiyas": True})
+            kiyas = bolum in islemler.OLCULEN_BOLUMLER
+            akislar.append({"ad": f"bölüm {bolum} örnek istekleri · öz-kontrol açık" + (" · kıyas" if kiyas else ""),
+                            "tur": "planla", "bolum": bolum, "istekler": list(istekler), "llm_kontrol": True,
+                            "kiyas": kiyas})
             akislar.append({"ad": f"bölüm {bolum} örnek istekleri · öz-kontrol kapalı", "tur": "planla",
                             "bolum": bolum, "istekler": list(istekler), "llm_kontrol": False, "kiyas": False})
-            for n in range(1, len(istekler) + 1):
+            for n in range(1, len(istekler) + 1) if kiyas else ():
                 for sira in permutations(range(len(istekler)), n):
                     if sira == tuple(range(len(istekler))):
                         continue  # bütün istekler kendi sırasıyla: yukarıda

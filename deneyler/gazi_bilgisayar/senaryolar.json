@@ -1,0 +1,244 @@
+[
+  {
+    "id": "GS1",
+    "aciklama": "Çözülebilir: üç hocanın gün ve saat istekleri.",
+    "istekler": [
+      "Hüseyin Hoca sadece salı ve çarşamba günleri gelebiliyor.",
+      "Arıkan Hoca'nın dersleri öğleden sonra olsun.",
+      "Nurettin Hoca pazartesi günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "hedef_turu": "hoca",
+        "hedef_id": "H8",
+        "gunler": [
+          "Salı",
+          "Çarşamba"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_zorunlu",
+        "hedef_turu": "hoca",
+        "hedef_id": "H20",
+        "gunler": null,
+        "saatler": [
+          13,
+          14,
+          15,
+          16
+        ],
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_yasak",
+        "hedef_turu": "hoca",
+        "hedef_id": "H19",
+        "gunler": [
+          "Pazartesi"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": null
+  },
+  {
+    "id": "GS2",
+    "aciklama": "Çözülebilir: derslik, gün, blok ve günlük sınır istekleri bir arada.",
+    "istekler": [
+      "Yapay Zekaya Giriş dersi mutlaka Samsung Lab'da yapılsın.",
+      "Adem Hoca salı günleri gelemiyor.",
+      "Bulanık Mantık dersi ikişer saatlik bloklar halinde işlensin.",
+      "Cemal Hoca günde en fazla 4 saat ders versin."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "ders_derslik",
+        "ders_id": "BMT436",
+        "derslik_id": "SLAB",
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_yasak",
+        "hedef_turu": "hoca",
+        "hedef_id": "H12",
+        "gunler": [
+          "Salı"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "ders_blok",
+        "ders_id": "BMT412",
+        "blok_uzunlugu": 2,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "hedef_turu": "hoca",
+        "hedef_id": "H13",
+        "max_saat": 4,
+        "zorunlu": true,
+        "agirlik": 5
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": null
+  },
+  {
+    "id": "GS3",
+    "aciklama": "Çelişki: İsmail Hoca'nın haftada 9 saat dersi var (Sayısal Tasarım 5, Bulanık Mantık 4); iki günde günde en çok 4 saatle 8 saat sığar. Üçüncü istek çelişkiyle ilgisiz.",
+    "istekler": [
+      "İsmail Hoca sadece pazartesi ve salı günleri gelebiliyor.",
+      "İsmail Hoca günde en fazla 4 saat ders versin, bu zorunlu.",
+      "Yusuf Hoca cuma günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "hedef_turu": "hoca",
+        "hedef_id": "H14",
+        "gunler": [
+          "Pazartesi",
+          "Salı"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "hedef_turu": "hoca",
+        "hedef_id": "H14",
+        "max_saat": 4,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_yasak",
+        "hedef_turu": "hoca",
+        "hedef_id": "H5",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "GS4",
+    "aciklama": "Çelişki: Adem Hoca yalnızca cuma gelebiliyor, ders verdiği 3-A1 şubesinin cuması ise boş isteniyor.",
+    "istekler": [
+      "Adem Hoca sadece cuma günleri gelebiliyor.",
+      "3. sınıf A1 şubesinin cuma günü boş olsun, kesinlikle.",
+      "Ayhan Hoca perşembe günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "hedef_turu": "hoca",
+        "hedef_id": "H12",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_yasak",
+        "hedef_turu": "grup",
+        "hedef_id": "G3A1",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_yasak",
+        "hedef_turu": "hoca",
+        "hedef_id": "H1",
+        "gunler": [
+          "Perşembe"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "GS5",
+    "aciklama": "Çözülebilir: tercihler. Zorunlular kesin, tercihler ağırlığına göre sağlanmaya çalışılır.",
+    "istekler": [
+      "Murat Hoca cuma günleri gelemiyor.",
+      "Esra Hoca'nın dersleri mümkünse sabah olsun.",
+      "Fuat Hoca tercihen pazartesi günü ders vermesin."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_yasak",
+        "hedef_turu": "hoca",
+        "hedef_id": "H10",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null,
+        "zorunlu": true,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_zorunlu",
+        "hedef_turu": "hoca",
+        "hedef_id": "H18",
+        "gunler": null,
+        "saatler": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "zorunlu": false,
+        "agirlik": 5
+      },
+      {
+        "tip": "zaman_yasak",
+        "hedef_turu": "hoca",
+        "hedef_id": "H16",
+        "gunler": [
+          "Pazartesi"
+        ],
+        "saatler": null,
+        "zorunlu": false,
+        "agirlik": 5
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": null
+  }
+]

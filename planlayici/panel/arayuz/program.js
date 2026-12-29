@@ -44,14 +44,15 @@ function bloklar(atamalar) {
   const liste = [];
   for (const a of sirali) {
     const s = liste[liste.length - 1];
-    if (s && s.ders_id === a.ders_id && s.derslik_id === a.derslik_id && s.gun === a.gun && s.saat + s.sure === a.saat) s.sure++;
+    if (s && s.ders_id === a.ders_id && s.derslik_id === a.derslik_id && s.gun === a.gun && s.saat + s.sure === a.saat
+      && bitisik(a.saat - 1)) s.sure++;
     else liste.push({ ...a, sure: 1 });
   }
   const gunSirasi = new Map(bolum().gunler.map((g, i) => [g, i]));
   return liste.sort((x, y) => gunSirasi.get(x.gun) - gunSirasi.get(y.gun) || x.saat - y.saat || x.ders_id.localeCompare(y.ders_id));
 }
 
-const saatAraligi = (b) => `${iki(b.saat)}:00–${iki(b.saat + b.sure)}:00`;
+const saatAraligi = (b) => `${dilimBasi(b.saat)}–${dilimSonu(b.saat + b.sure - 1)}`;
 
 // Aynı saatte birden çok dersi olan sınıf/hoca/derslik kimlikleri
 function cakisanVarliklar(atamalar, tur) {
@@ -222,7 +223,7 @@ function programPanosu(atamalar, tur, secildi, secili = null, tasinan = null) {
     el("div", { class: "pano-satir pano-bas", "aria-hidden": "true" }, el("span"),
       el("div", { class: "pano-iz", style: izStili },
         b.gunler.map((g, i) => el("b", { class: "pano-gun", style: `grid-column:${i * n + 1} / span ${n}` }, g)),
-        saatler.map((x, i) => el("span", { class: `pano-saat${i % n === 0 ? " gun-basi" : ""}` }, x.s)))),
+        saatler.map((x, i) => el("span", { class: `pano-saat${i % n === 0 ? " gun-basi" : ""}` }, Number(dilimBasi(x.s).slice(0, 2)))))),
     satirlar));
 }
 
@@ -284,7 +285,7 @@ function programIzgarasi(atamalar, tur, id, tasinan) {
       const liste = hucre.get(k) || [];
       const saatler = [b.saatler[si]];
       if (liste.length === 1) {
-        while (si + saatler.length < b.saatler.length) {
+        while (si + saatler.length < b.saatler.length && bitisik(b.saatler[si + saatler.length - 1])) {
           const s2 = b.saatler[si + saatler.length];
           const sonraki = hucre.get(`${g}|${s2}`) || [];
           if (sonraki.length === 1 && sonraki[0].ders_id === liste[0].ders_id && sonraki[0].derslik_id === liste[0].derslik_id) {
@@ -297,7 +298,7 @@ function programIzgarasi(atamalar, tur, id, tasinan) {
     }
   }
   const govde = b.saatler.map((s) => el("tr", {},
-    el("td", { class: "saat" }, `${iki(s)}:00–${iki(s + 1)}:00`),
+    el("td", { class: "saat" }, saatAraligi({ saat: s, sure: 1 })),
     b.gunler.map((g) => {
       const k = `${g}|${s}`;
       if (kapsanan.has(k)) return null;
@@ -391,7 +392,7 @@ function csvIndir() {
   const grupSirasi = new Map(bolum().gruplar.map((g, i) => [g.id, i]));
   const satirlar = bloklar(D.cozum.atamalar).map((k) => ({ k, d: bilgi.dersler.get(k.ders_id) }))
     .sort((x, y) => grupSirasi.get(x.d.grup_id) - grupSirasi.get(y.d.grup_id))
-    .map(({ k, d }) => [bilgi.grup.get(d.grup_id), k.gun, `${iki(k.saat)}:00`, `${iki(k.saat + k.sure)}:00`, k.sure,
+    .map(({ k, d }) => [bilgi.grup.get(d.grup_id), k.gun, dilimBasi(k.saat), dilimSonu(k.saat + k.sure - 1), k.sure,
       d.id, d.ad, bilgi.hoca.get(d.hoca_id), bilgi.derslik.get(k.derslik_id)]);
   const metin = [["Sınıf", "Gün", "Başlangıç", "Bitiş", "Saat", "Ders kodu", "Ders", "Hoca", "Derslik"], ...satirlar]
     .map((s) => s.map((x) => (/[;"\n]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x)).join(";")).join("\r\n");
@@ -443,7 +444,7 @@ function analizSekmesi() {
   const dilim = b.gunler.length * b.saatler.length;
   const kisaGun = b.gunler.map((g) => (g === "Pazartesi" ? "Pzt" : g.slice(0, 3)));
   const saatler = b.saatler.map((s) => ({
-    ad: `${iki(s)}:00`, ipucu: `${iki(s)}:00–${iki(s + 1)}:00`, degerler: b.gunler.map((g) => say((a) => a.gun === g && a.saat === s)),
+    ad: dilimBasi(s), ipucu: saatAraligi({ saat: s, sure: 1 }), degerler: b.gunler.map((g) => say((a) => a.gun === g && a.saat === s)),
   }));
   const gunSayisi = b.saatler.length;
   doldur(kap,

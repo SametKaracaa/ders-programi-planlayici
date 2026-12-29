@@ -159,7 +159,7 @@ const D = {
   llm: null,
   bolumler: {},
   senaryolar: [],
-  bolumNo: 1,
+  bolumNo: 3,          // açılışta gerçek bölüm (Gazi BM)
   veriBolumNo: null,
   // --- gösterilen sonuç (baslangic.js SAKLANAN alanlarıyla geri yükler)
   kosullar: [],        // {kosul, aciklama, ilgili_dersler, etkin, kaynak: llm|altin|elle, istek_no, etikette}
@@ -207,12 +207,14 @@ const ONAYLAR = [["#oz-kontrol", "ozKontrol"], ["#kalite", "kalite"], ["#kiyas",
 
 function ayarlariYukle() {
   try { D.ayar = JSON.parse(localStorage.getItem(AYAR_ANAHTARI) || "{}"); } catch (_) { D.ayar = {}; }
-  if (D.ayar.bolumNo === 1 || D.ayar.bolumNo === 2) D.bolumNo = D.ayar.bolumNo;
+  // Panelin gerçek bölümden önceki sürümünde kalan seçim bir kez bırakılır
+  if (D.ayar.gercekBolum && Number.isInteger(D.ayar.bolumNo)) D.bolumNo = D.ayar.bolumNo;
   for (const [id, anahtar] of ONAYLAR) if (typeof D.ayar[anahtar] === "boolean") $(id).checked = D.ayar[anahtar];
 }
 
 function ayarKaydet() {
   D.ayar.bolumNo = D.bolumNo;
+  D.ayar.gercekBolum = true;
   D.ayar[`istekler${D.bolumNo}`] = $("#istekler").value;
   if ($("#model").value) D.ayar.model = $("#model").value;
   for (const [id, anahtar] of ONAYLAR) D.ayar[anahtar] = $(id).checked;
@@ -221,6 +223,10 @@ function ayarKaydet() {
 }
 
 const bolum = (no = D.bolumNo) => D.bolumler[no];
+// Saat diliminin gerçek başlangıcı ve bitişi (ör. 9 → 08:30, 09:20); öğle arası iki dilimi ayırır
+const dilimBasi = (s) => bolum().dilimler[s][0];
+const dilimSonu = (s) => bolum().dilimler[s][1];
+const bitisik = (s) => bolum().dilimler[s][2];
 const senaryo = () => D.senaryolar.find((s) => s.id === $("#senaryo").value) || null;
 const imza = () => JSON.stringify(D.gonderilen.map((i) => D.kosullar[i].kosul));
 const etkinSiralar = () => D.kosullar.map((k, i) => (k.etkin ? i : -1)).filter((i) => i >= 0);
@@ -233,12 +239,12 @@ async function basla() {
   ayarlariYukle();
   temayiKur();
   try {
-    const [durum, senaryolar, b1, b2] = await Promise.all([
-      api("/api/durum"), api("/api/senaryolar"), api("/api/bolum/1"), api("/api/bolum/2"),
-    ]);
+    const [durum, senaryolar] = await Promise.all([api("/api/durum"), api("/api/senaryolar")]);
+    const bolumler = await Promise.all(durum.bolumler.map((b) => api(`/api/bolum/${b.no}`)));
     D.durum = durum;
     D.senaryolar = senaryolar;
-    D.bolumler = { 1: b1, 2: b2 };
+    D.bolumler = Object.fromEntries(bolumler.map((b) => [b.no, b]));
+    if (!D.bolumler[D.bolumNo]) D.bolumNo = durum.bolumler[0].no;
   } catch (e) {
     $("#baslangic").prepend(el("div", { class: "kutu kotu" }, `Panel verisi yüklenemedi: ${e.message}`));
     return;
@@ -328,7 +334,7 @@ function gorunumuAyarla() {
 
 // ==================================================================== bölüm, senaryo, istekler
 
-const bolumAdi = (b) => b.kisa_ad.replace(" Mühendisliği", "");
+const bolumAdi = (b) => b.dugme_adi;
 
 function bolumSecimleriniKur() {
   doldur($("#bolum-secimi"), D.durum.bolumler.map((b) => el("button", {
@@ -504,7 +510,7 @@ function llmGoster(llm) {
         "Kayıt istemlerin eski bir sürümüyle yapılmış; bazı akışlar kayıtta olmayabilir. Canlı modelle yeniden kaydedin: python -m planlayici.llm.kayit --kaydet"),
       el("p", { class: "ikincil-metin kucuk" },
         "Model cevapları daha önce canlı modelle kaydedildi; çözücü, doğrulama ve öneri denetimi şimdi bu bilgisayarda çalışıyor. "
-        + "Kayıtta S1–S8, ES1–ES6 senaryoları ve örnek istekler var (öz-kontrol ve kıyas açık ya da kapalı). "
+        + "Kayıtta GS1–GS5, S1–S8, ES1–ES6 senaryoları ve örnek istekler var (öz-kontrol ve kıyas açık ya da kapalı). "
         + "Kayıtta olmayan yeni bir istek hata verir; canlı model için paneli --kayittan olmadan açın."),
     );
     $("#isit-dugme").disabled = true;
@@ -1312,7 +1318,7 @@ function formuCiz() {
   }
   if (f.tip.startsWith("zaman")) {
     alanlar.push(ciplerAlani("Günler (hiçbiri seçilmezse her gün)", b.gunler.map((g) => [g, g]), f.gunler, onizle));
-    alanlar.push(ciplerAlani("Saatler (hiçbiri seçilmezse bütün gün)", b.saatler.map((s) => [s, `${iki(s)}:00`]), f.saatler, onizle,
+    alanlar.push(ciplerAlani("Saatler (hiçbiri seçilmezse bütün gün)", b.saatler.map((s) => [s, dilimBasi(s)]), f.saatler, onizle,
       [["Sabah", [9, 10, 11, 12]], ["Öğleden sonra", [13, 14, 15, 16]], ["Temizle", []]]));
   }
   if (f.tip === "ders_blok" || f.tip === "ders_derslik") {
