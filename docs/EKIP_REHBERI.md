@@ -399,7 +399,7 @@ kaynak belge yazılı.
 1. **[EKİP] yerlerini doldurun.** Listelemek için:
    `Select-String -Path docs\RAPOR_TASLAGI.md, docs\SUNUM_TASLAGI.md -Pattern "EKİP"`. Raporda 8,
    sunumda 4 satır çıkar: dönem ve danışman; raporun biçimi; kaynakça kontrolü; etiket kontrolünün
-   sonucu; Ek C'deki yapay zekâ beyanı ve ilk sürümün nasıl yazıldığı; slayt şablonu ve konuşmacılar;
+   sonucu; Ek C'deki yapay zekâ beyanı ve ilk sürümün nasıl yazıldığı; konuşmacılar ve slayt şablonu;
    demo modeli ve provası. Ders adı ve ekip üyeleri yazıldı.
 2. **Metni kendi cümlelerinizle yazın.** Taslağı bir yapay zekâ aracı derledi (Ek C). Bölümleri
    paylaşın (Bölüm 1'deki tablo). Sayıları değiştirmeyin; bir sayı yanlışsa önce kaynak belgedeki
@@ -424,7 +424,7 @@ kaynak belge yazılı.
 ## 8. Sunum ve demo provası
 
 Slaytlar, konuşma notları, demo akışı ve ölçülen süreler: [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md).
-Slayt destesi hazır (23 slayt, konuşma notlarıyla); bağlantıyı Samet paylaşır.
+Slayt destesi hazır (14 ana, 3 yedek slayt, konuşma notlarıyla; 29 Aralık'ta sadeleştirildi); bağlantıyı Samet paylaşır.
 Demo panelle yapılır ([PANEL.md](PANEL.md), "Demo akışı"); `python -m planlayici.demo` sayfaları yedek.
 
 Prova listesi (sunumun yapılacağı bilgisayarda):
@@ -454,7 +454,7 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
       ([KURULUM.md](KURULUM.md), "Kayıttan oynatma").
 - [ ] Tarayıcı yakınlaştırması arka sıradan okunacak kadar büyük olsun (Ctrl ve artı); projeksiyonda
       açık tema daha okunaklı (sağ üstteki tema düğmesi).
-- [ ] Sorulara hazırlık: SUNUM_TASLAGI'ndaki yedek slayt ve raporun 6. bölümü (sınırlılıklar).
+- [ ] Sorulara hazırlık: yedek slaytlar (15–17) ve raporun 6. bölümü (sınırlılıklar).
 
 Demo internet istemez; model ve kod bilgisayarda.
 

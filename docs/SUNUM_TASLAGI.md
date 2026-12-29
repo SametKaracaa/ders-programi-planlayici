@@ -1,38 +1,43 @@
 # Sunum taslağı ve demo akışı
 
-Slaytların içeriği ve konuşma notları. Sayılar [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md)'deki tablolardan;
-o belge değişirse burası da güncellenir. Hedef süre ~20 dakika: 16 slayt, içinde 5 dakikalık demo;
-yedek slaytlar sonda. **[EKİP]**: slayt şablonu, kimin hangi bölümü anlatacağı.
+Slaytların içeriği ve demo akışı. Sayılar [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md)'deki tablolardan; o belge değişirse
+burası da güncellenir. **[EKİP]**: kimin hangi bölümü anlatacağı; dersin zorunlu bir slayt şablonu olup olmadığı.
 
-Bu tablodan bir slayt destesi hazırlandı (claude.ai'de; bağlantıyı Samet paylaşır): 16 slayt, bir
-kapanış slaytı ("Sorular?") ve 6 yedek slayt. Her slaytın konuşma notu var. Sayılar aşağıdaki
-tablolardan; deste değişirse bu tabloyla birlikte güncelleyin. Dersin şablonu isteniyorsa içerik
-oradan aktarılabilir.
+Deste claude.ai'de; bağlantıyı Samet paylaşır. 14 ana ve 3 yedek slayt var, her slaytın konuşma notu destede. 29 Aralık
+2026'da baştan yazıldı: eski deste (17 ana, 6 yedek slayt) kalabalıktı ve projeyi bilmeyen birine anlaşılmıyordu.
+Deste değişirse bu tabloyu da güncelleyin.
+
+Yeni destenin kuralları: her slaytta tek fikir; "Faz 3", "altın koşul", "S7" gibi iç adlar yok; ayrıntı notlarda ve
+raporda. Slaytlarda LLM yerine "dil modeli", zincir yerine "bizim sistem" yazıyor.
+
+**Süre:** konuşma notları demo dışında ~630 kelime, yani ~5 dakika (dakikada 120 kelimeyle hesaplandı, provayla
+ölçülmedi); demo 5 dakika. Eski destenin hedefi ~20 dakikaydı: ders daha uzun bir sunum istiyorsa yedek slaytlar ana akışa
+alınabilir.
 
 ## Slaytlar
 
 | # | Başlık | İçerik | Not |
 |---|---|---|---|
-| 1 | Türkçe isteklerden ders programı | Başlık; Yapay Zekaya Giriş; Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol; 2026-2027 Güz | Danışman [EKİP] |
-| 2 | Problem | 5 gün × 8 saat; dersler, hocalar, derslikler, sınıflar. Temel kurallar + Türkçe istekler: "Ahmet Hoca cuma günleri gelemiyor", "2. sınıfların dersleri mümkünse sabah olsun" | "mümkünse" tercih, "gelemiyor" zorunlu: dilin inceliği programa yansıyor |
-| 3 | LLM tek başına yetmiyor | S7: aynı model programı kendisi yazınca 40 saat yerine 65 atama, 53 temel kural ihlali; Ayşe Hoca aynı anda iki derste | Merak uyandıran açılış; ayrıntısı 10. slaytta. Sayılar Faz 3 ölçümünden; canlı demoda farklı çıkabilir (aşağıda) |
-| 4 | Fikir: işbölümü | Mimari şeması (RAPOR_TASLAGI Şekil 1): LLM dili koşula çevirir, CP-SAT programı kurar, çözüm yoksa çelişki + açıklama | "LLM'in iyi olduğu iş ile çözücünün iyi olduğu iş" |
-| 5 | Koşul şeması | 7 tip tablosu; zorunlu / tercih (ağırlık); bir istek ve JSON karşılığı | Şema LLM ile çözücü arasındaki tek sözleşme |
-| 6 | Ajanlar | Ayrıştırıcı → doğrulayıcı (şema, referans, LLM öz-kontrolü; 3 deneme) → uzlaştırıcı | Framework yok, düz Python; yerel model (Ollama) |
-| 7 | Çözücü ve çelişki | `x[ders, gün, saat, derslik]`; zorunlular kesin, tercihler ceza; hazır program varsa tercihler bozulmadan en az dersin saati değişir; silme yöntemiyle en küçük çelişki kümesi | Çelişkiyi LLM değil çözücü buluyor: kesin. Onu gideren en küçük değişikliği de. Aynı girdiye aynı program yalnızca aynı bilgisayarda |
-| 8 | Deney düzeni | İki kurgusal bölüm; geliştirme / test setleri (40 + 40), 8 + 6 senaryo; ölçütler; önceden kayıt, 3 tekrar | İstemler yalnızca geliştirme setinde ayarlandı |
-| 9 | Yorumlama doğruluğu | Test setinde tam eşleşme 0.95 (38/40); istem v0 → v2: 36 → 38; kalan hatalar ("3'ten sonra" → 14–16) | Kanonik ölçüt katı; anlamsal ölçütle fark yalnızca 1 koşuda |
-| 10 | Zincir ve sadece LLM | Faz 3 tablosu / grafiği: tam uyumlu program 0.75–1.00 ve 0.00; çözülemezde program uydurma 0.00 ve 0.50; süre | Sadece LLM'in 18 programının hiçbiri geçerli değil |
-| 11 | Çelişki ve açıklama | S4: "Matematik I 4 saatlik tek blok" + "1. sınıf günde en çok 3 saat"; çözücünün bulduğu en küçük gevşetmeler (günlük sınır 3 yerine 4 saat; 2 saatlik bloklar); uzlaştırıcının açıklaması ve çözücüyle sınanmış önerileri (✓ / ✗). Uzlaşma ölçümü (7 çözülemez senaryo): koşulu değiştirerek çözen bir öneri gemma4:12b koşuların 0,71'inde, qwen3.5:9b 0,81'inde; çözmeyen 15 değiştirme önerisi ✗ ile ayıklandı. Çözücü gevşetmeyi aynı senaryolarda çelişen 15 koşulun 15'i, geliştirme senaryolarında 13'ün 10'u için buldu | Öneriler ölçüldü, açıklama metni ölçülmedi; S1'de eksik açıklama örneği dürüstçe gösterilebilir. 7 senaryoyla aralıklar geniş (gemma4:12b 0,36–0,92). Gevşetme LLM ölçümünden sonra eklendi ve tanımı gereği çözer; LLM'le yarış diye sunulmamalı ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)) |
-| 12 | Genelleme | qwen3.5:9b ikinci bölümde: yorumlama 0,95 → 0,55; düşüşün çoğu kimlik kırpma (EH7 yerine H7; geri bildirime rağmen üç denemede de). Senaryolarda tam uyum 1,00 kaldı: atılan koşullar ya ilgisizdi ya şans eseri sağlandı | Önceden yazılan 4 beklentiden 2'si tuttu, 2'si kısmen. Kimlik analizi ölçümden sonra yapıldı; öyle söylenmeli |
-| 13 | Model kıyası | Yorumlama (bölüm 1 / 2): 2b 0,42 / 0,25; 4b 0,90 / 0,90; 9b 0,95 / 0,55; gemma4:12b 0,97 / 0,95. Zincirin 205 programı geçerli, sadece LLM'in 141 programının hiçbiri değil. 2b ile zincir çelişkileri kaçırıyor | "Bu istemlerle": istemler 9b ile ayarlandı. Boyut tek başına açıklamıyor; öz-kontrolün etkisi modele bağlı |
-| 14 | Canlı demo | Aşağıdaki akış | 5 dk |
-| 15 | Sınırlılıklar | Küçük setler (bir senaryo = 0,25–0,33; 4 senaryoda 4/4 bile %95 aralıkla 0,51–1,00); etiketler bağımsız değil; ölçümler kurgusal ve küçük veriyle; gerçek bölümde panel çalışıyor ama ölçüm yok, gerçek istek sıraları denenmedi; istemler ilk bölüme bağımlı (kimlik kırpma); tek denemeli kıyas; açıklama metni ölçülmedi (öneriler ölçüldü) | Kısa ve açık söylemek güven verir. Zincirin üstünlüğü her kıyasta aynı yönde ama tek tek anlamlı değil |
-| 16 | Sonuç ve gelecek | Geçerli program = doğru yorumlama; LLM önerir, çözücü doğrular (uzlaşma önerileri de); yeni istek gelince program en az dersi değiştirerek güncellenir. Gelecek: gerçek bölümde ölçüm ve gerçek kullanıcılar, yeni koşul tipleri, kimlik eşlemesini kodla yapmak, açıklamaların ve önerilerin kabul edilebilirliğinin insan değerlendirmesi, program güncellemeyi gerçek istek sıralarıyla denemek | |
-| Yedek | Program kalitesi; hazır programı güncellemek (bir örnek ve 80 vakalık ölçüm); öz-kontrolün bedeli; anlamsal ölçüt; atılan koşul analizi; belirsizlik (Wilson aralıkları, McNemar); tekrarlanabilirlik | Sorulara göre | |
+| 1 | Türkçe isteklerden ders programı | Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol; Yapay Zekaya Giriş, 2026-2027 Güz. Alttaki renkli kutular sistemin bölümümüz için kurduğu program | Danışman satırı yok; ad kesinleşince eklenir [EKİP] |
+| 2 | İstekler düz Türkçe cümleler | Dört örnek istek; "gelemiyor" kesin, "mümkünse" rica | Hocalar ve dersler gerçek, cümleleri biz yazdık: slaytta da yazıyor |
+| 3 | Hepsi tek bir haftaya sığmalı | Bölümümüzün haftalık programı: 117 ders saati, 20 hoca, 12 derslik, 8 şube | Üç örnek istekle panelin kurduğu program. Başka bölümlerin verdiği dersler yok ([GAZI_BOLUMU.md](GAZI_BOLUMU.md)) |
+| 4 | Dil modeli tek başına yazınca dersler çakıştı | Çarşamba 16:30: aynı hoca, aynı derslikte iki şubeye birden ders veriyor; aynı programda 10 kural ihlali | GS2'nin demo kaydındaki sadece LLM programı (gemma4:12b). Canlı kıyasta sayı farklı çıkabilir |
+| 5 | Cümleyi dil modeli anlar. Programı çözücü kurar. | gemma4:12b ve OR-Tools; işbölümü | Projenin ana fikri |
+| 6 | Model her cümleyi bir koşula çeviriyor | İki cümle parçalarına ayrılmış: kim, ne zaman, ne kadar kesin | Koşul türlerinin hepsi 15. slaytta |
+| 7 | Üç ajan ve bir çözücü sırayla çalışıyor | Ayrıştırıcı → doğrulayıcı (en çok 3 deneme) → çözücü → uzlaştırıcı | Doğrulayıcının LLM öz-kontrolü isteğe bağlı; demoda kapalı |
+| 8 | Bazen istekler birlikte olmuyor | İsmail Hoca'nın 9 saati, iki gün × 4 saate sığmıyor; en küçük değişiklik: günlük sınır 5 saat | GS3. Çelişkiyi ve değişikliği çözücü buluyor, LLM değil |
+| 9 | Canlı demo | Panelin ekran görüntüsü; aşağıdaki akış | 5 dk |
+| 10 | Sistemi iki kurgusal bölümle ölçtük | 60 test cümlesi (40 + 20), 14 senaryo (8 + 6), 4 dil modeli, 3 tekrar | İstemler yalnızca geliştirme setinde ayarlandı |
+| 11 | Bizim sistemin her programı kurallara uydu | 205 programın 205'i geçerli; sadece LLM'in 141 programının hiçbiri değil | Geçerli program, isteğin doğru anlaşıldığını göstermez: slaytta da yazıyor |
+| 12 | Model cümleyi ne kadar doğru anlıyor? | Tam eşleşme (bölüm 1 / 2): gemma4:12b 0,97 / 0,95; qwen3.5:9b 0,95 / 0,55; 4b 0,90 / 0,90; 2b 0,42 / 0,25 | Öz-kontrol kapalı. 9b'nin düşüşünün çoğu kimlik kırpma (EH7 yerine H7); bu analiz ölçümden sonra yapıldı |
+| 13 | Henüz bilmediklerimiz | Gerçek bölümde ölçüm yok; test cümlelerini hocalar yazmadı (40'ını ekip, 20'sini yapay zekâ aracı); modelin açıklamaları ölçülmedi | Kısa ve açık söylemek güven verir |
+| 14 | Cümleyi dil modeli anlıyor, programı çözücü kuruyor. | Tek cümlelik sonuç; sorular; depo adresi | |
+| 15 (yedek) | Yedi koşul türü | Her tür için bir örnek istek | [KOSUL_SEMASI.md](KOSUL_SEMASI.md) |
+| 16 (yedek) | Bu oranlara ne kadar güvenilir? | Slayt 12'deki oranların Wilson %95 aralıkları | [BELIRSIZLIK.md](BELIRSIZLIK.md). İlk üç model bölüm 1'de ayırt edilemiyor |
+| 17 (yedek) | Yeni istek gelince program dağılmıyor | Baştan kurunca 14 dersin ortalama 13'ü (13,4), eldekini koruyunca 1'i yer değiştiriyor | Bölüm 1, önceki programın yetmediği 17 vaka ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)) |
 
-Slayt 10 için grafik: RAPOR_TASLAGI Şekil 2 (Mermaid). Slayt şablonuna aktarırken sayıları tablodan
-alın.
+Eski destedeki öteki konular (öz-kontrolün bedeli, anlamsal ölçüt, McNemar kıyasları, uzlaşma ölçümü, tekrarlanabilirlik)
+slaytlarda yok; sorulursa raporda.
 
 ## Demo akışı (5 dk)
 
@@ -53,11 +58,11 @@ Panel bölümümüzün gerçek dersleri ve hocalarıyla açılır ([GAZI_BOLUMU.
 | 2b. Yanlış ad (isteğe bağlı) | "Ahmet Hoca cuma günleri gelemiyor" yazıp ekleyin | Bölümde Ahmet yok; model yine de birini seçiyor (denemede Ayhan Erdem). Söz denetimi koşulu **kapalı** getirip uyarıyor. Sonra isteği silin | ~7 sn |
 | 3. Çelişki | Son çalıştırmalar → ✕ işaretli satır (GS3) ya da 3. adım | Çelişen iki kart, haftalık yük (9 saat), en küçük gevşetmeler; "Günlük sınır 4 yerine 5 saat olsun"da **Uygula**. **LLM'in açıklaması burada yanlış:** 9 saati 5 sayıyor; çelişkiyi ve çözümü çözücü bulduğu için onlar doğru | Uygula ~4 sn |
 | 4. Kıyas | Son çalıştırmalar → "kıyasta … ihlal" (GS2), sonra **Kıyas** görünümü | Zincirin programında ihlal yok; sadece LLM'inkinde var (kayıttaki koşuda 10) | önceden |
-| 5. Sonuçlar | **Deneyler** sekmesi | 205/205 ve 0/141; bu ölçümler iki kurgusal bölümle yapıldı | anında |
+| 5. Sonuçlar (atlanabilir) | **Deneyler** sekmesi | Demodan sonra gelen 10–12. slaytlardaki sayıların kaynağı; bu ölçümler iki kurgusal bölümle yapıldı | anında |
 
 Süreler 29 Aralık 2026'da sunum laptopunda (RTX 4070, 8 GB) yeni panelden ölçüldü; öz-kontrol kapalı, bir ya da iki koşu. Kıyas
-yeni panelde yeniden ölçülmedi. Kurgusal bölümlerin masaüstü süreleri: PANEL.md, "Ölçülen süreler". Vakit darsa 2. ve 2b
-atlanabilir. Model çalışmazsa **Örnekler**'deki senaryolar modele sorulmadan çözülür. Örnek istekler uydurmadır, hocaların
+yeni panelde yeniden ölçülmedi. Kurgusal bölümlerin masaüstü süreleri: PANEL.md, "Ölçülen süreler". Vakit darsa önce 5
+ve 2b, sonra 2. adım atlanabilir. Model çalışmazsa **Örnekler**'deki senaryolar modele sorulmadan çözülür. Örnek istekler uydurmadır, hocaların
 gerçek istekleri değildir: izleyiciye söyleyin.
 
 **Sunum bilgisayarında Ollama yoksa** ya da model yavaşsa: `kurulum.cmd --kayittan` ile kurup
@@ -107,8 +112,8 @@ ikisi de çelişen çifti (#0, #1) buldu. S4'ün gemma4:12b süresi öneri denet
   sürdü (tek başınayken 8 / 10 / 18).
 - **Kıyas adımında sadece LLM'in sayıları modele ve koşuya göre değişiyor.** S7'de gemma4:12b 40 atama
   ve 3 temel kural ihlali, qwen3.5:9b 127 atama ve 136 ihlal verdi; Faz 3 ölçümünde (qwen3.5:9b) 65
-  atama ve 53 ihlaldi. Slayt 3'teki sayılar Faz 3'ün; canlı sayfa farklı gösterebilir. gemma4:12b'nin
-  programı neredeyse tam olduğu için fark daha az çarpıcı, ama program yine geçersiz.
+  atama ve 53 ihlaldi. gemma4:12b'nin programı neredeyse tam olduğu için fark daha az çarpıcı, ama
+  program yine geçersiz.
 - `--llm-kontrol-yok` süreyi kısaltır ama 9b'de yorumlama hatası kaçabilir: S4 9 sn sürdü ama "Elif
   Hoca perşembe günleri gelemiyor" yalnızca sabah saatleri diye çıktı (Faz 3'teki S5 hatasının
   benzeri). gemma4:12b'de öz-kontrol Faz 4'te sonucu değiştirmedi.
