@@ -6,8 +6,8 @@ dağınık olabilir: aynı ders her gün başka derslikte, tek saatlik parçalar
 bu aşama **olmadan** yapıldı.
 
 ```bash
-python -m planlayici --kalite "Ahmet Hoca cuma günleri gelemiyor"
-python -m planlayici --kalite --kosullar veriler/ornek_kosullar.json        # LLM'siz
+python -m planlayici --kalite "Murat Hoca cuma günleri gelemiyor"
+python -m planlayici --kalite --kosullar veriler/gazi_kosullar.json         # LLM'siz
 python -m planlayici.degerlendirme --set senaryo --yontem zincir --kalite   # deneylerde
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10   # aşağıdaki tablolar
 ```

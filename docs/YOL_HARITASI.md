@@ -157,7 +157,7 @@ gantt
 
 - [ ] Repoyu kısa bir yola klonla, `.venv` kur, `pip install -r requirements.txt`, `.env` oluştur
 - [ ] `pytest` → 59 test geçmeli
-- [ ] LLM'siz demo: `python -m planlayici --kosullar veriler/ornek_kosullar.json`
+- [ ] LLM'siz demo: `python -m planlayici --veri veriler/ornek_bolum.json --kosullar veriler/ornek_kosullar.json`
 
 **Bitti sayılır:** Herkesin makinesinde testler yeşil.
 
@@ -166,7 +166,7 @@ gantt
 - [ ] Ollama'yı kur, bağlamı 8192 yap (bkz. 2.3), bir model indir (bkz. 2.2)
 - [ ] `.env`: `LLM_SAGLAYICI=openai_uyumlu`, `LLM_MODEL=<ollama list'teki ad>`
 - [ ] `python -m planlayici.llm.dene` → iki cevap da gelmeli
-- [ ] Zinciri dene: `python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"`
+- [ ] Zinciri dene: `python -m planlayici "Murat Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"`
 - [ ] Hızlı ölçüm: `python -m planlayici.degerlendirme --set yorumlama --yontem zincir --sinir 5`
 - [ ] 40 örneğin hepsi: ilk ölçümü (başlangıç skoru) not et
 

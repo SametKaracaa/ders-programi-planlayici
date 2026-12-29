@@ -32,6 +32,11 @@ saatleri dolu sayılmıyor, Matematik'le çakışabilir.
   iki dilimi ayırır: 11:30 ile 13:30 dersleri tek blok sayılmaz.
 - **Alışılmış bloklar (`tipik_blok`).** 4 saatlik ders 2 + 2, 3 saatlik ders tek blok. Kural değil: kalite aşaması
   önce böyle bir program arar, koşullar elvermezse vazgeçer. Onsuz çözücü dersleri tek saatlere bölüyordu.
+- **Düzenli ilk program.** Yalnızca bu bölümde, çözücü önce her dersi tek derslikte ve sınıfların gününü boşluksuz kuran bir
+  program arar (`_duzenli_program`). Laptopta, aynı üç istekle: sınıflardaki toplam boşluk 24 saatten 0'a, en yoğun gün
+  8 saatten 7'ye indi. Koşulsuz programda boşluk 15'ten 0'a. Boşluk her istekte 0 olmaz; tek bir istekle 1 saat kaldığı da oldu.
+- **Söz denetimi.** Bölümde olmayan bir hoca yazılınca model başkasını seçebiliyor; panel bunu yakalayıp koşulu kapalı
+  getirir ([SOZ_DENETIMI.md](SOZ_DENETIMI.md)). Bütün bölümlerde çalışır.
 - **`notlar`.** Şube ve uygulama satırlarını anlatan iki cümle, bölüm verisiyle birlikte LLM'e gider.
 
 Bu alanların hepsi isteğe bağlı; kurgusal bölümlerde yok, onların istemi ve programları aynen kaldı. Koşul şeması
@@ -44,10 +49,9 @@ Bu alanların hepsi isteğe bağlı; kurgusal bölümlerde yok, onların istemi 
 - **Ölçüm yok.** Bu bölümle yorumlama doğruluğu ölçülmedi. 16 istekle yapılan denemede (gemma4:12b, öz-kontrol
   kapalı) hepsi doğru çıktı, ama istekleri deneyen seçti; oran olarak kullanılmaz. Ölçmek için elle etiketlenmiş ayrı
   bir set gerekir.
-- **Daha yavaş.** Bölüm verisi uzun olduğu için RTX 4070 laptopta istek başına 6–19 sn sürdü; üç istekli ilk kart
-  26–40 sn, hazır programa yeni istek 16–20 sn, çelişki ~65 sn, sadece LLM ile kıyas ~4,5 dk (model bellekte). Çözücü 1–3 sn,
-  çelişkiyi ve en küçük gevşetmeleri bulmak 11–17 sn. Kalite aşaması bu bölümde 1 sn'lik sınırla çalışır
-  (`kalite_siniri_sn`).
+- **Daha yavaş.** Bölüm verisi uzun olduğu için RTX 4070 laptopta üç istekten program 20–21 sn, hazır programa yeni
+  istek 7 sn, çelişki 54 sn sürdü (model bellekte, bir iki koşu). Çözücünün payı ilk programda ~3 sn, çelişkiyi ve en küçük gevşetmeleri
+  bulmakta 11 sn. Ayrıntı: [PANEL.md](PANEL.md), "Ölçülen süreler". Kalite aşaması bu bölümde 1 sn'lik sınırla çalışır.
 - **Kıyas uzun sürer:** sadece LLM programın 117 saatini tek cevapta yazar (laptopta 227 sn). Yavaş
   bilgisayarda `.env`'deki `LLM_ZAMAN_ASIMI_SN` 300'den büyük olmalı. Demo kaydında yalnızca GS2'de var.
 

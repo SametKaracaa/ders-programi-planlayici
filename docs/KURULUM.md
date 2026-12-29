@@ -51,7 +51,7 @@ Kurulum bitince paneli açın:
 | Windows | `.\baslat.cmd` (ya da çift tıklayın) |
 | macOS / Linux | `./baslat.sh` |
 
-Tarayıcıda panel açılır; başlangıç ekranındaki kartlardan birine tıklamak yeter ([PANEL.md](PANEL.md)).
+Tarayıcıda panel açılır; başlangıç ekranındaki adımlardan birine tıklamak yeter ([PANEL.md](PANEL.md)).
 Kapatmak için komut penceresinde Ctrl+C.
 
 ### git'siz: zip ile (Windows)
@@ -141,8 +141,8 @@ Modellerin istediği yer (8192 bağlamla, RTX 5070 Ti 16 GB'ta ölçüldü):
 
 Kart yetmezse model işlemciye taşar ve yavaşlar; `python -m planlayici.kontrol --model-yukle` bunu
 *"GPU'da %…"* diye gösterir. **Ekran kartı hiç yoksa** model yalnız işlemciyle de çalışır (gemma4:12b
-yaklaşık 7 GB boş bellek ister). Ölçüm: paneldeki üç örnek istekten program, komut satırından
-(`python -m planlayici "istek 1" "istek 2" "istek 3"`), gemma4:12b, öz-kontrol açık.
+yaklaşık 7 GB boş bellek ister). Ölçüm: kurgusal bölüm 1'in üç örnek isteğinden program, komut
+satırından, gemma4:12b, öz-kontrol açık. Gazi BM daha büyük: laptop süreleri [PANEL.md](PANEL.md)'de.
 
 | | Model yüklenirken (ilk) | Sonraki |
 |---|---|---|
@@ -174,7 +174,7 @@ yeter. Canlı modele dönmek için: `.\kurulum.cmd --canli`.
   da kapalı.
 - **Örnek istekler:** paneldeki üç örnek isteğin her alt kümesi, her sırayla. Öz-kontrol ve kıyas açık
   ya da kapalı.
-- **Çelişkili senaryolar:** altın koşullarla **LLM'e açıklat**.
+- **Çelişkili senaryolar:** etiketli koşullarla **Dil modeline açıklat**.
 
 Bir senaryonun isteği silinir ya da değiştirilirse bazı sorular kayıtta olmayabilir. O zaman o adım
 *"Bu istek kayıtta yok"* der (aşağıda).
@@ -183,13 +183,13 @@ Kayıttaki cevaplarla panelin gösterdiği bazı sonuçlar:
 
 | Akış | Panelde |
 |---|---|
-| S4, LLM ile planla | 3 koşul; çözüm yok, çelişen çift #0 ve #1. Uzlaştırıcının 3 önerisinden 2'si çözücüyle programı kuruyor. Sadece LLM "çözüm yok" diyor |
+| S4, istekler modele okutularak | 3 koşul; çözüm yok, çelişen çift #0 ve #1. Uzlaştırıcının 3 önerisinden 2'si çözücüyle programı kuruyor. Sadece LLM "çözüm yok" diyor |
 | S7, kıyas açık | 4 koşulun 4'ü sağlanıyor. Sadece LLM 40 atama yapıyor, 3 temel kural ihlali var |
 | Örnek üç istek | 3 koşulun 3'ü sağlanıyor. Sadece LLM'de 2 temel kural ihlali var |
 
 **Bilinmesi gerekenler:**
 
-- Üst barda **"Kayıttan oynatma · LLM çağrılmıyor"** yazar; sonuç bandında "LLM (kayıttan)" görünür.
+- Üst barda **"Kayıttan oynatma"** yazar.
   İzleyiciye bunu söyleyin: cevaplar bu bilgisayarda üretilmiyor.
 - Adımlar anında biter. Canlı modelle süreler (4–14 sn) [PANEL.md](PANEL.md)'de.
 - Kayıtta olmayan bir istek yazılırsa panel açıkça hata verir (*"Bu istek kayıtta yok"*); uydurma

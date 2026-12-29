@@ -1,11 +1,12 @@
 # LLM ve Optimizasyon ile Ders Programı Planlama
 
-Kullanıcının **Türkçe** ifade ettiği istekleri (ör. *"Ahmet Hoca cuma günleri ders vermesin"*)
+Kullanıcının **Türkçe** ifade ettiği istekleri (ör. *"Murat Hoca cuma günleri gelemiyor"*)
 LLM ajanları yapılandırılmış koşullara dönüştürür ve doğrular. Bu koşullar **Google OR-Tools
 (CP-SAT)** ile çözülerek bir üniversite bölümü için haftalık ders programı üretilir.
 Çözüm bulunamazsa sistem birbiriyle çelişen koşulları tespit eder ve kullanıcıya
 **uzlaşma önerileri** sunar; her öneri çözücüyle denenir, işe yarayanlar tek tıkla uygulanır.
 Program hazırken yeni bir istek gelirse baştan kurulmaz: olabildiğince az ders yer değiştirir.
+Modelin çıkardığı koşul isteğin sözcükleriyle de karşılaştırılır; tutmazsa panel uyarır ([docs/SOZ_DENETIMI.md](docs/SOZ_DENETIMI.md)).
 
 Panel, bölümümüzün **2026-2027 güz döneminin gerçek dersleri ve hocalarıyla** açılır; neyin gerçek, neyin
 tahmin olduğu [docs/GAZI_BOLUMU.md](docs/GAZI_BOLUMU.md)'de. Ölçümler iki kurgusal bölümle yapıldı.
@@ -86,14 +87,15 @@ macOS'ta (zsh) `#` ile başlayan açıklamaları kopyalamayın ya da önce `seto
 # Etkileşimli panel (tarayıcıda): istek yaz, ajanları izle, programı gör, koşullarla oyna, deney sonuçlarına bak
 python -m planlayici.panel
 
+# Bölüm verilmezse Gazi BM kullanılır; kurgusal bölümler: --veri veriler/ornek_bolum.json
 # LLM'siz deneme: koşullar doğrudan JSON'dan → çözücü → grupların haftalık tablosu
-python -m planlayici --kosullar veriler/ornek_kosullar.json
+python -m planlayici --kosullar veriler/gazi_kosullar.json
 
 # Türkçe isteklerle tam zincir (LLM .env'den)
-python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"
+python -m planlayici "Murat Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"
 
 # Programı kaydet; koşullar değişince en az dersi oynatarak güncelle (LLM'siz de çalışır)
-python -m planlayici --kosullar veriler/ornek_kosullar.json --kalite --kaydet program.json
+python -m planlayici --kosullar veriler/gazi_kosullar.json --kalite --kaydet program.json
 python -m planlayici --kosullar yeni_kosullar.json --kalite --onceki program.json
 
 # LLM bağlantı testi
@@ -108,7 +110,7 @@ python -m planlayici.llm.kayit --denetle        # bütün demo akışları kayı
 python -m planlayici.llm.kayit --kaydet         # istemler değişince: canlı modelle yeniden kaydet
 
 # Demo: istekler, çıkarılan koşullar ve program tek HTML sayfada (sonuclar/demo.html)
-python -m planlayici.demo "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun" --ac
+python -m planlayici.demo "Murat Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun" --ac
 python -m planlayici.demo --senaryo S1 --altin --ac      # LLM'siz: çelişkili senaryo ve açıklaması
 python -m planlayici.demo --senaryo ES4 --kiyas --ac     # ikinci bölüm; sadece LLM'in programı da
 

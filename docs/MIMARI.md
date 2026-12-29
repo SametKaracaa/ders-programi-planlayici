@@ -108,6 +108,12 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
   kurduran en küçük gevşetme bir en iyileme problemi olarak çözülür (`planlayici/cozucu/gevsetme.py`,
   metni `planlayici/cozucu_onerileri.py`). Uzlaştırıcı ajanın önerilerinin yerine geçmez, yanında
   gösterilir.
+- **Söz denetimi yalnızca panelde.** `planlayici/soz_denetimi.py`, çıkan koşulu isteğin sözcükleriyle LLM'siz
+  karşılaştırır ve uyarır; hocanın adı istekte hiç geçmiyorsa koşul kapalı gelir. Deneylerin zinciri bunu kullanmaz,
+  ölçülen sayılar değişmez (bkz. [SOZ_DENETIMI.md](SOZ_DENETIMI.md)).
+- **Büyük bölümde ilk program düzenli aranır.** `tipik_blok`'u olan bölümde (Gazi BM) çözücü önce dersleri tek derslikte
+  toplayıp sınıfların boşluklarını azaltan bir program arar (`_duzenli_program`); bulamazsa eskisi gibi devam eder.
+  Kurgusal bölümlerde çalışmaz.
 - **Kayıttan oynatma yalnızca panelde.** `planlayici/llm/kayit.py` panelin LLM istemcisini sarar.
   - `kaydet` kipinde canlı cevapları bir JSON dosyasına yazar. Anahtar, isteğin (model, mesajlar,
     şema) özetidir (sha256).
@@ -120,7 +126,8 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
   (bkz. [KURULUM.md](KURULUM.md)).
 - **Panel zinciri izler, değiştirmez.** `planlayici/panel/izleme.py` LLM istemcisini sarar: her
   çağrının hangi ajandan geldiğini (istenen JSON şemasından anlar), istemini, ham cevabını ve süresini
-  not eder; soruya ve cevaba dokunmaz. Durdurma da buradan geçer: süren çağrı biter, sıradaki yapılmaz
+  not eder; soruya ve cevaba dokunmaz. Cevap parça parça alınır, böylece yazılırken görünür; Durdur bağlantıyı
+  kapatır ve model üretimi hemen bırakır
   (bkz. [PANEL.md](PANEL.md)).
 - **Kurulum işletim sisteminden bağımsız.** Betikler (`kurulum.cmd` / `.ps1`, `kurulum.sh`) yalnızca
   uygun Python'u bulup sanal ortamı kurar. Geri kalan adımlar (`.env`, sonuç zip'i, Ollama, testler)

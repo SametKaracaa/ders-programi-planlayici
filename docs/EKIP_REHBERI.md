@@ -118,8 +118,8 @@ En kolayı panel:
 .\baslat.cmd
 ```
 
-Tarayıcıda panel açılır. Başlangıç ekranında **LLM'siz: yalnızca çözücü** kartına tıklayın ya da soldan
-bir senaryo seçip (ör. S7) **Altın koşullarla çöz**'e basın: program 1–2 saniyede gelir. Koşulları
+Tarayıcıda panel açılır. Başlangıç ekranında **Modelsiz: yalnızca çözücü**'ye tıklayın ya da soldaki
+**Örnekler**'den bir senaryoyu modele sormadan çözdürün: program 1–3 saniyede gelir. Koşulları
 kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte en az ders oynatılarak güncellenir.
 S1–S4 çelişkili senaryolar: her çelişen koşulun altında çözücünün bulduğu en küçük gevşetme çıkar.
 Ayrıntı: [PANEL.md](PANEL.md). Kapatmak için komut penceresinde Ctrl+C.
@@ -128,7 +128,7 @@ Bu komutlar model istemez; Ollama kapalıyken ve internetsiz de çalışır:
 
 | Komut | Ne görürsünüz |
 |---|---|
-| `python -m planlayici --kosullar veriler/ornek_kosullar.json --kalite` | Dört örnek koşul, `Durum: cozuldu` ve üç sınıfın haftalık tablosu (`MAT101@AMFI`: ders@derslik) |
+| `python -m planlayici --kosullar veriler/gazi_kosullar.json --kalite` | Dört örnek koşul, `Durum: cozuldu` ve sekiz şubenin haftalık tablosu (`BMT103-A1@LAB5`: ders@derslik) |
 | `python -m planlayici.demo --senaryo S7 --altin --ac` | Tarayıcıda S7'nin programı (raporun Şekil 4'ü); koşulların hepsi sağlanmış |
 | `python -m planlayici.demo --senaryo S1 --altin --ac` | "Çözüm yok", çelişen koşullar ve kural tabanlı açıklama (LLM'siz kipte uzlaştırıcının yedeği) |
 | `python -m planlayici.demo --senaryo ES4 --altin --ac` | İkinci bölümden (Elektrik-Elektronik) bir program |
@@ -188,16 +188,16 @@ PowerShell penceresinde bu model kullanılır; pencere kapanınca `.env`'deki de
 
 ### 2.5 LLM'li deneme
 
-Panelde (`.\baslat.cmd` ya da `python -m planlayici.panel`) başlangıç kartlarından birine tıklayın ya da
-istekleri yazıp **LLM ile planla**'ya basın. Ajanların adımları canlı görünür; **Ajan kaydı**'nda bir
-çağrıya tıklayınca modele giden istem ve ham cevap açılır. gemma4:12b ile bir senaryo 4–8 sn sürdü;
-ilk istekten önce sağ üstteki LLM göstergesinden **Modeli ısıt**'a basın ([PANEL.md](PANEL.md)). Komut
+Panelde (`.\baslat.cmd` ya da `python -m planlayici.panel`) **Sırayla deneyin** adımlarından birine tıklayın ya da
+istekleri yazıp **Programı kur**'a basın. Ajanların adımları canlı görünür; **Ajan kaydı**'nda bir
+çağrıya tıklayınca modele giden istem ve ham cevap açılır. Panel modeli açılışta kendisi
+hazırlar; sağ üstte "gemma4:12b hazır" yazınca başlayın ([PANEL.md](PANEL.md)). Komut
 satırından:
 
 | Komut | Ne görürsünüz |
 |---|---|
-| `python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun" --kalite` | Çıkarılan iki koşul ve program |
-| `python -m planlayici.demo "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun" --ac` | Aynısı HTML sayfada |
+| `python -m planlayici "Murat Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun" --kalite` | Çıkarılan üç koşul (2. sınıfın iki şubesi var) ve program |
+| `python -m planlayici.demo "Murat Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun" --ac` | Aynısı HTML sayfada |
 | `python -m planlayici.demo --senaryo S4 --ac` | Çelişkili istekler: "Çözüm yok", çelişen çift ve LLM'in açıklaması |
 | `python -m planlayici.demo --senaryo S7 --kiyas --ac` | Zincirin programı ve yanında sadece LLM'in programı, ihlal listesiyle |
 | `python -m planlayici.degerlendirme --set yorumlama2 --yontem zincir --sinir 5 --etiket deneme` | İkinci bölüm setinin ilk 5 isteğinde yorumlama doğruluğu |
@@ -293,7 +293,7 @@ git pull
 python -m pytest -q
 ```
 
-`297 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#16; #11 dahil) main'le birleştirilerek
+Bu sürümle `335 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#16; #11 dahil) main'le birleştirilerek
 önceden denendi: çakışma çıkmadı ve testler geçti.
 
 #14 otomatik testleri (CI) ekliyor. O PR'da ve birleşince main'e her gönderimde GitHub Actions
@@ -431,8 +431,8 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
 
 - [ ] `python -m planlayici.kontrol --model-yukle`: hata çıkmamalı; bağlam penceresi 8192, model
       %100 ekran kartında.
-- [ ] `.\baslat.cmd`; model gemma4:12b, sağ üstteki LLM göstergesinden **Modeli ısıt**. Göstergede
-      "LLM hazır · gemma4:12b" yazmalı. Sarıysa birden çok model yüklü (**Diğer modelleri boşalt**)
+- [ ] `.\baslat.cmd`; model gemma4:12b. Model kendiliğinden hazırlanır; sağ üstteki göstergede
+      "gemma4:12b hazır" yazmalı (laptopta ~20 sn). Sarıysa birden çok model yüklü (**Diğer modelleri boşalt**)
       ya da bağlam penceresi kısa (Bölüm 2.4). **Sistem** sekmesindeki denetimde hata olmamalı.
 - [ ] Ollama açık; `ollama ps`'te yalnızca demo modeli yüklü. Başka model varsa `ollama stop <ad>`.
       İki model birden yüklüyken demo adımları 3–4 kat yavaşladı.
@@ -444,12 +444,12 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
       yanında çözücünün sonucu var. LLM'siz yedek: `python -m planlayici.demo --senaryo S4 --altin --ac`.
 - [ ] Üç demo adımını sırayla çalıştırıp süreleri ölçün (Samet'in bilgisayarında gemma4:12b ile
       8 / 10 / 18 sn).
-- [ ] Panelde "Birlikte sağlanamayan istekler" kartı (S4): öneriler ✓ / ✗ rozetli çıkmalı; ✓ birinde
-      **Uygula** programı kurmalı (Samet'in bilgisayarında 8,7 sn, Uygula 0,7 sn). Provadaki sonuçlar
-      başlangıç ekranındaki **son çalıştırmalar**'da kalır; sunumda bir şey ters giderse oradan açın.
+- [ ] Panelde 3. adım, "Birlikte sağlanamayan istekler" (GS3): öneriler ✓ / ✗ ile çıkmalı; "Günlük sınır 4 yerine 5 saat
+      olsun" gevşetmesinde **Uygula** programı kurmalı. Provadaki sonuçlar başlangıç ekranındaki **Son
+      çalıştırmalar**'da kalır; sunumda bir şey ters giderse oradan açın.
 - [ ] Sunum bilgisayarında Ollama yoksa ya da yavaşsa yedek: `.\baslat.cmd --kayittan` (hiçbir ayarı
       değiştirmez; bilgisayar kurulu değilse önce `.\kurulum.cmd --kayittan`). Demonun bütün akışı
-      kayıttaki gemma4:12b cevaplarıyla çalışır; üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar. İzleyiciye cevapların bu bilgisayarda üretilmediğini
+      kayıttaki gemma4:12b cevaplarıyla çalışır; üst barda "Kayıttan oynatma" yazar. İzleyiciye cevapların bu bilgisayarda üretilmediğini
       söyleyin. Kayıtta olmayan bir istek yazılırsa panel bunu açıkça söyler
       ([KURULUM.md](KURULUM.md), "Kayıttan oynatma").
 - [ ] Tarayıcı yakınlaştırması arka sıradan okunacak kadar büyük olsun (Ctrl ve artı); projeksiyonda

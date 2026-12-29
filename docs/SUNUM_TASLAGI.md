@@ -38,26 +38,27 @@ alın.
 
 ### Panelle (önerilen)
 
-`python -m planlayici.panel` ([PANEL.md](PANEL.md)). Tek pencerede istek yazılır, ajanların adımları
-canlı görünür, koşullar canlı değiştirilebilir. 1, 2, 3 ve 4. adımlar başlangıç ekranındaki kartlardan
-tek tıkla başlar.
+`python -m planlayici.panel` ([PANEL.md](PANEL.md)). Solda istekler, sağda program; modelin yazdığı koşullar canlı görünür.
+1–4. adımlar başlangıç ekranındaki **Sırayla deneyin** listesinden tek tıkla başlar.
 
-Panel bölümümüzün gerçek dersleri ve hocalarıyla açılır ([GAZI_BOLUMU.md](GAZI_BOLUMU.md)). Bölüm büyük olduğu için
-çelişki ve kıyas sunumdan önce çalıştırılır, demoda **Son çalıştırmalar**'dan açılır (aynı tarayıcıda, en çok 15 sonuç).
+Panel bölümümüzün gerçek dersleri ve hocalarıyla açılır ([GAZI_BOLUMU.md](GAZI_BOLUMU.md)). Kıyas uzun sürer: sunumdan önce
+çalıştırılır, demoda **Son çalıştırmalar**'dan açılır (aynı tarayıcıda, en çok 15 sonuç). Çelişki canlı da gösterilebilir;
+~1 dakikayı beklemek istemezseniz onu da önceden çalıştırın.
 
 | Adım | Panelde | Gösterilecek | Süre (gemma4:12b, sunum laptopu) |
 |---|---|---|---|
-| 0. Hazırlık | **Modeli ısıt**; "Birlikte sağlanamayan istekler" ve "Zincir ile sadece LLM yan yana" kartlarını birer kez çalıştırın | Son çalıştırmalar'da "çözüm yok" ve "kıyasta … ihlal" satırları | ısıtma 16–35 sn, çelişki ~65 sn, kıyas ~4,5 dk |
-| 1. İstek → program | "Türkçe istekten programa" kartı | Canlı akış şeridi; koşullar tablosu: "2. sınıflar" iki şube için iki koşul oldu; zorunlu / tercih; bir koşulun üstüne gelince ilgili dersler | 35–40 sn |
-| 2. Yeni istek | **Örnek istek ekle** → "Hüseyin Hoca sadece salı ve çarşamba…" → **Yeni isteği programa ekle** | 39 ders satırının 1'i yer değiştirir; kutu nereden nereye geçtiğini yazar. Vakit varsa **Baştan kur** (~16 sn): 33'ü değişir | ~19 sn |
-| 3. Çelişki | Son çalıştırmalar → "çözüm yok" (GS3); "Günlük sınır 4 yerine 5 saat olsun" gevşetmesinde **Uygula** | Çelişen çift, en küçük gevşetmeler (açılınca 5–9 sn aranır), öneriler. **LLM'in açıklaması burada yanlış:** İsmail Hoca'nın 9 saatini 5 sayıyor; çelişkiyi ve çözümü çözücü bulduğu için onlar doğru | Uygula 7–10 sn |
+| 0. Hazırlık | Paneli açın, sağ üstte "gemma4:12b hazır" yazmasını bekleyin. "Sadece LLM yazsaydı?" ve "Birlikte sağlanamayan istekler" adımlarını birer kez çalıştırın | Son çalıştırmalar'da "kıyasta … ihlal" ve ✕ işaretli satırlar | hazırlanma ~21 sn, kıyas ~4,5 dk, çelişki ~1 dk |
+| 1. İstek → program | 1. adım: "Türkçe istekten programa" | Modelin JSON'u yazılırken görünür; koşul isteğin altına gelir; "2. sınıflar" iki şube için iki koşul oldu; zorunlu / tercih; programda sağlandı ✓ | 20–21 sn |
+| 2. Yeni istek | Kutuya "Hüseyin Hoca sadece salı ve çarşamba günleri gelebiliyor." yazıp **Yeni isteği programa ekle** | Model yalnız bu isteği okur; 39 ders satırının 1'i yer değiştirir, nereden nereye geçtiği yazar. Vakit varsa **Baştan kur** (~3 sn) ile farkı gösterin | ~7 sn |
+| 2b. Yanlış ad (isteğe bağlı) | "Ahmet Hoca cuma günleri gelemiyor" yazıp ekleyin | Bölümde Ahmet yok; model yine de birini seçiyor (denemede Ayhan Erdem). Söz denetimi koşulu **kapalı** getirip uyarıyor. Sonra isteği silin | ~7 sn |
+| 3. Çelişki | Son çalıştırmalar → ✕ işaretli satır (GS3) ya da 3. adım | Çelişen iki kart, haftalık yük (9 saat), en küçük gevşetmeler; "Günlük sınır 4 yerine 5 saat olsun"da **Uygula**. **LLM'in açıklaması burada yanlış:** 9 saati 5 sayıyor; çelişkiyi ve çözümü çözücü bulduğu için onlar doğru | Uygula ~4 sn |
 | 4. Kıyas | Son çalıştırmalar → "kıyasta … ihlal" (GS2), sonra **Kıyas** görünümü | Zincirin programında ihlal yok; sadece LLM'inkinde var (kayıttaki koşuda 10) | önceden |
-| 5. Sonuçlar | **Deney sonuçları** sekmesi | 205/205 ve 0/141; bu ölçümler iki kurgusal bölümle yapıldı | anında |
+| 5. Sonuçlar | **Deneyler** sekmesi | 205/205 ve 0/141; bu ölçümler iki kurgusal bölümle yapıldı | anında |
 
-Süreler 29 Aralık 2026'da sunum laptopunda (RTX 4070, 8 GB) panelden ölçüldü; öz-kontrol kapalı, 2–3 koşu, kıyas tek koşu.
-Kurgusal bölümlerin masaüstü süreleri: PANEL.md, "Ölçülen süreler". Vakit darsa 2. adım atlanabilir.
-Model bellekte değilse ilk istek modeli yükler; sunumdan hemen önce **Modeli ısıt**. LLM çalışmazsa aynı
-akış **Altın koşullarla çöz** ile modelsiz yürür. Örnek istekler uydurmadır, hocaların gerçek istekleri değildir: izleyiciye söyleyin.
+Süreler 29 Aralık 2026'da sunum laptopunda (RTX 4070, 8 GB) yeni panelden ölçüldü; öz-kontrol kapalı, bir ya da iki koşu. Kıyas
+yeni panelde yeniden ölçülmedi. Kurgusal bölümlerin masaüstü süreleri: PANEL.md, "Ölçülen süreler". Vakit darsa 2. ve 2b
+atlanabilir. Model çalışmazsa **Örnekler**'deki senaryolar modele sorulmadan çözülür. Örnek istekler uydurmadır, hocaların
+gerçek istekleri değildir: izleyiciye söyleyin.
 
 **Sunum bilgisayarında Ollama yoksa** ya da model yavaşsa: `kurulum.cmd --kayittan` ile kurup
 `baslat.cmd` ile açın. Proje zaten kuruluysa `baslat.cmd --kayittan` yeter.
@@ -67,8 +68,8 @@ akış **Altın koşullarla çöz** ile modelsiz yürür. Örnek istekler uydurm
 - 0. adım gerekmez. 5. adım için sonuç zip'i açılmış olmalı; kurulum betiği
   İndirilenler'de bulursa açar.
 - Çözücü, çelişki tespiti ve önerilerin denenmesi o bilgisayarda canlı çalışır. LLM adımları kayıttaki
-  hızda oynar; beklemeden göstermek için Ayarlar'dan **Kayıttaki hızda oynat**'ı kapatın.
-- Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar. **İzleyiciye söyleyin:** cevaplar önceden
+  hızda oynar; beklemeden göstermek için ayarlardan **Kayıttaki hızda oynat**'ı kapatın. 2b adımı kayıtta yok, canlı model ister.
+- Üst barda "Kayıttan oynatma" yazar. **İzleyiciye söyleyin:** cevaplar önceden
   aynı modelle kaydedildi; tablodaki süreler canlı ölçüldü.
 
 ### Komut satırıyla (yedek)
@@ -88,7 +89,7 @@ python -m planlayici.demo --senaryo S4 --altin --cikti sonuclar/yedek_s4_llmsiz.
 
 | Adım | Komut | Gösterilecek | Ölçülen süre: gemma4:12b / qwen3.5:9b |
 |---|---|---|---|
-| 1. İstek → program | `python -m planlayici.demo "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun" "Algoritma Analizi ikişer saat blok halinde işlensin" --ac` | Koşullar tablosu (zorunlu / tercih, ✓), sınıfların haftalık programı | 8 sn / 12–15 sn |
+| 1. İstek → program | `python -m planlayici.demo --veri veriler/ornek_bolum.json "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun" "Algoritma Analizi ikişer saat blok halinde işlensin" --ac` | Koşullar tablosu (zorunlu / tercih, ✓), sınıfların haftalık programı | 8 sn / 12–15 sn |
 | 2. Çelişki | `python -m planlayici.demo --senaryo S4 --ac` | "Çözüm yok", kırmızı satırlar (çelişen çift), uzlaştırıcının açıklaması ve çözücünün denediği öneriler (✓ / ✗) | 10 sn / 29–76 sn |
 | 3. Kıyas | `python -m planlayici.demo --senaryo S7 --kiyas --ac` | Zincirin programı ✓; sadece LLM'in atama sayısı ve ihlal listesi | 18 sn / 50 sn |
 

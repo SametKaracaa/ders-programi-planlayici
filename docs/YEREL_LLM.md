@@ -115,7 +115,7 @@ denetlemek için: `python -m planlayici.kontrol --model-yukle`.
 Sonra zinciri gerçek LLM ile deneyin:
 
 ```bash
-python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun"
+python -m planlayici "Murat Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun"
 ```
 
 ## 5. Nereden iyileştirilir?

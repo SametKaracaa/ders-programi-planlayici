@@ -19,7 +19,7 @@ Projenin ne yaptığını anlamak için önce şunlara 10 dakika göz at:
 - [x] GitHub davetini kabul et: https://github.com/DenizSeno1/ders-programi-planlayici/invitations
 - [x] README'deki **Kurulum** adımlarını uygula (clone → `.venv` → `pip install -r requirements.txt` → `.env`).
 - [x] `pytest` çalıştır. Tüm testler geçmeli.
-- [x] LLM'siz demo: `python -m planlayici --kosullar veriler/ornek_kosullar.json`. Üç sınıfın
+- [x] LLM'siz demo: `python -m planlayici --veri veriler/ornek_bolum.json --kosullar veriler/ornek_kosullar.json`. Üç sınıfın
       haftalık tablosu çıkmalı.
 
 ## 2. LLM'i bağla
@@ -31,7 +31,7 @@ Rehber: [YEREL_LLM.md](YEREL_LLM.md)
 - [x] `.env`: `LLM_SAGLAYICI=openai_uyumlu`, `LLM_MODEL=<ollama list'teki ad>`
 - [x] `python -m planlayici.llm.dene` ile iki cevabın da geldiğini gör.
 - [x] Zinciri dene:
-      `python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"`
+      `python -m planlayici "Murat Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"`
 
 > Model yerelde çok yavaşsa, OpenAI uyumlu herhangi bir servis de olur. Yalnızca `.env`'deki
 > `LLM_BASE_URL`, `LLM_API_KEY` ve `LLM_MODEL` değişir, kod değişmez. API anahtarı `.env`'de
