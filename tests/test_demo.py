@@ -49,7 +49,7 @@ def test_kosul_aciklamasi_butun_tipler(bolum):
 
 
 def test_demo_kosullar_dosyasindan(tmp_path, bolum):
-    html = _sayfa(tmp_path, "--kosullar", "veriler/ornek_kosullar.json")
+    html = _sayfa(tmp_path, "--veri", "veriler/ornek_bolum.json", "--kosullar", "veriler/ornek_kosullar.json")
     assert "Program bulundu" in html and "temel kurallar: uyuyor" in html and "kalite cezası" in html
     for g in bolum.gruplar:
         assert f"{g.ad} ({g.id}" in html
@@ -105,3 +105,13 @@ def test_demo_arguman_hatalari(tmp_path, capsys):
     with pytest.raises(SystemExit, match="koşul dosyası okunamadı: .*dosya yok"):
         main(["--kosullar", str(tmp_path / "yok.json"), "--cikti", str(tmp_path / "x.html")])
     assert not (tmp_path / "x.html").exists()
+
+
+def test_varsayilan_bolum_gazi(tmp_path, monkeypatch, capsys):
+    """Komut satırı da panel gibi gerçek bölümle çalışır; örnek koşullar dosyası ona aittir."""
+    from planlayici.__main__ import main
+
+    monkeypatch.setattr("sys.argv", ["planlayici", "--kosullar", str(KOK / "veriler" / "gazi_kosullar.json")])
+    main()
+    cikti = capsys.readouterr().out
+    assert "Durum: cozuldu" in cikti and "=== 2. Sınıf A1 şubesi (G2A1) ===" in cikti

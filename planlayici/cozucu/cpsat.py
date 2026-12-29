@@ -627,7 +627,7 @@ def coz(
     tohum: int = 0,
     num_workers: int = 1,
     kalite: bool = False,
-    kalite_siniri_sn: float = 15.0,
+    kalite_siniri_sn: float | None = None,
     zorunlu_ipucu: bool = False,
     onceki: Program | None = None,
     degisim_siniri_sn: float = 10.0,
@@ -636,7 +636,8 @@ def coz(
 
     num_workers=1 ve sabit tohumla sonuc ayni bilgisayarda tekrarlanabilir. kalite=True ise cozum bulunduktan sonra
     program kalitesi en cok kalite_siniri_sn (deterministik zaman) boyunca iyilestirilir; cozumsuz
-    durumda kalite asamasi calismaz, sonuc ayni kalir.
+    durumda kalite asamasi calismaz, sonuc ayni kalir. Sınır verilmezse 15 sn; `tipik_blok`'u olan büyük bölümde 1 sn
+    (orada 15 sn'lik arama yarım dakika sürüyor, kazancı küçük).
 
     zorunlu_ipucu=True ise tercih varken once butun kosullarin birlikte saglanip saglanamadigina bakilir;
     saglaniyorsa o program en iyisidir. Saglanmiyorsa iki on adim calisir. (1) Yalniz zorunlu kosullarla
@@ -652,6 +653,8 @@ def coz(
     aşamaz. Çözüm yoksa sonuç aynıdır. Verilmezse (deneyler) hiçbir şey değişmez.
     """
     baslangic = time.monotonic()
+    if kalite_siniri_sn is None:
+        kalite_siniri_sn = 1.0 if bolum.tipik_blok else 15.0
 
     def gecen() -> float:
         return time.monotonic() - baslangic

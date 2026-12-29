@@ -961,7 +961,7 @@ function durumBandi() {
   }
   if (D.altin && !D.duzenlendi) {
     const dogru = D.kosullar.filter((k) => k.etikette).length;
-    parcalar.push(olcu(D.altin.tam_eslesme ? "Etiketle aynı" : `${dogru}/${D.altin.altin_sayisi}`, D.altin.tam_eslesme ? `(${D.altin.senaryo})` : `koşul ${D.altin.senaryo} etiketiyle aynı`,
+    parcalar.push(olcu(D.altin.tam_eslesme ? "Etiketle aynı" : D.altin.ayni_anlam ? "Etiketle aynı anlamda" : `${dogru}/${D.altin.altin_sayisi}`, D.altin.tam_eslesme || D.altin.ayni_anlam ? `(${D.altin.senaryo})` : `koşul ${D.altin.senaryo} etiketiyle aynı`,
       { baslik: `İstekler ${D.altin.senaryo} senaryosununkiyle aynı; LLM'in çıkardığı koşullar elle etiketlenmiş olanlarla karşılaştırıldı.` }));
   }
   if (!D.cozumGuncel) {
@@ -979,10 +979,19 @@ function uyarilariGoster() {
 
 // LLM'in çıkarmadığı altın koşullar: program geçerli olsa da o istek uygulanmamıştır
 function altinNotu() {
-  const eksik = D.altin && !D.duzenlendi ? D.altin.eksik : [];
+  const eksik = D.altin && !D.duzenlendi && !D.altin.ayni_anlam ? D.altin.eksik : [];
   doldur($("#altin-notu"), eksik.length ? el("div", { class: "kutu uyari" },
     el("b", {}, `${D.altin.senaryo} senaryosunun etiketinde olup LLM'in böyle çıkarmadığı koşullar:`),
     el("ul", {}, eksik.map((m) => el("li", {}, m)))) : null);
+}
+
+// Çelişkinin nedeni çoğunlukla haftalık yüktür. Bölüm verisinden okunur: modelin açıklaması saatleri yanlış sayabiliyor
+function haftalikYuk(k) {
+  const hedef = k.hedef_turu === "hoca" ? bolum().hocalar.find((h) => h.id === k.hedef_id)
+    : k.hedef_turu === "grup" ? bolum().gruplar.find((g) => g.id === k.hedef_id) : null;
+  if (hedef) return `${kisaHoca(hedef.ad)} haftada ${hedef.saat} saat ders ${k.hedef_turu === "hoca" ? "veriyor" : "alıyor"}.`;
+  const ders = k.ders_id && bolum().dersler.find((x) => x.id === k.ders_id);
+  return ders ? `${ders.ad} haftada ${ders.haftalik_saat} saat.` : null;
 }
 
 function celiskiKarti() {
@@ -1009,6 +1018,7 @@ function celiskiKarti() {
       el("div", { class: "celiski-no" }, kosulAdi(i)),
       s ? el("p", { class: "celiski-istek" }, `“${s.metin}”`) : null,
       el("p", { class: "celiski-kosul" }, kosulMetni(k)),
+      haftalikYuk(k.kosul) ? el("p", { class: "celiski-kosul" }, haftalikYuk(k.kosul)) : null,
       gevsetmeSatiri(j),
       el("div", { class: "dugmeler satir" },
         el("button", { type: "button", class: "dugme kucuk", disabled: D.mesgul, onclick: () => turDegistir(i) }, "Tercihe çevir"),

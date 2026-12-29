@@ -23,6 +23,7 @@ from pydantic import ValidationError
 from planlayici.alan import GUNLER, SAATLER, Bolum, Program
 from planlayici.cozucu import CozumSonucu, coz
 from planlayici.cozucu_onerileri import cozucu_onerileri
+from planlayici.degerlendirme.anlamsal import anlamsal_karsilastir
 from planlayici.degerlendirme.degisim import program_degisimi
 from planlayici.degerlendirme.denetleyici import denetle
 from planlayici.degerlendirme.kalite import program_kalitesi
@@ -50,7 +51,6 @@ BOLUMLER = {
         "kisa_ad": "Gazi Bilgisayar Mühendisliği",
         "dugme_adi": "Gazi BM",
         "secim_adi": "Gazi Bilgisayar Mühendisliği",
-        "kalite_siniri_sn": 1.0,  # bölüm büyük: 15 sn'lik sınır yarım dakika sürüyor, kazancı küçük
     },
     1: {
         "veri": KOK / "veriler" / "ornek_bolum.json",
@@ -114,10 +114,6 @@ def bolum_yukle(no: int) -> Bolum:
     if no not in BOLUMLER:
         raise PanelHatasi(f"Bilinmeyen bölüm: {no}")
     return Bolum.yukle(BOLUMLER[no]["veri"])
-
-
-def _kalite_siniri(no: int) -> float:
-    return BOLUMLER[no].get("kalite_siniri_sn", 15.0)
 
 
 def bolum_sozlugu(no: int) -> dict:
@@ -363,7 +359,6 @@ def coz_yukle(
     onceki = programi_oku(onceki, bolum)
     cozum = coz(
         bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, zorunlu_ipucu=True,
-        kalite_siniri_sn=_kalite_siniri(bolum_no),
         onceki=onceki if koru else None,
     )
     sonuc = {
@@ -908,7 +903,8 @@ def altin_kiyasi(bolum_no: int, istekler: list[str], kosullar: list[Kosul]) -> d
 
     Eşleme deneylerdeki gibidir (kosullar.kanonik; bkz. degerlendirme/metrikler.py): `eslesen`,
     koşullarla aynı sırada, hangilerinin altın etikette de olduğunu; `eksik`, LLM'in çıkarmadığı
-    altın koşulları söyler. Başka istekler için etiket yoktur, None döner.
+    altın koşulları söyler. `ayni_anlam`: yazılışı farklı olsa da koşulların tümü aynı programlara izin
+    veriyor (degerlendirme/anlamsal.py): "yalnız pazartesi ve salı" ile "öbür üç gün yasak" gibi. Başka istekler için etiket yoktur, None döner.
     """
     s = next((s for s in _senaryolar() if s["bolum"] == bolum_no and s["istekler"] == istekler), None)
     if s is None:
@@ -921,6 +917,7 @@ def altin_kiyasi(bolum_no: int, istekler: list[str], kosullar: list[Kosul]) -> d
         "cozulebilir": s["cozulebilir"],
         "altin_sayisi": len(altin),
         "tam_eslesme": all(eslesen) and not eksik,
+        "ayni_anlam": anlamsal_karsilastir(kosullar, altin, bolum)["anlamsal_tam_eslesme"],
         "eslesen": eslesen,
         "eksik": [
             kosul_aciklamasi(k, bolum) + ("" if k.zorunlu else f" (tercih, ağırlık {k.agirlik})") for k in eksik
@@ -1083,7 +1080,7 @@ def planla_isi(
     coz_adimi = is_.adim(
         "Çözücü", "OR-Tools CP-SAT programı kuruyor" + (" (kalite aşaması açık)" if kalite else ""), tur="cozucu"
     )
-    cozum = coz(bolum, kosullar, kalite=kalite, zorunlu_ipucu=True, kalite_siniri_sn=_kalite_siniri(bolum_no))
+    cozum = coz(bolum, kosullar, kalite=kalite, zorunlu_ipucu=True)
     is_.bitir(coz_adimi, _cozum_ozeti(cozum), "bitti" if cozum.durum == "cozuldu" else "uyari")
 
     sonuc = {

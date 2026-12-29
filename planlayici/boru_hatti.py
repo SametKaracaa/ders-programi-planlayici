@@ -1,6 +1,6 @@
 """Uçtan uca zincir: istek → ayrıştırıcı → doğrulayıcı → çözücü → (uzlaştırıcı → öneri denetimi).
 
-    sonuc = planla(["Ahmet Hoca cuma gelemiyor"], bolum, istemci_olustur())
+    sonuc = planla(["Murat Hoca cuma gelemiyor"], bolum, istemci_olustur())
 
 Çözüm yoksa uzlaştırıcının her yapısal önerisi çözücüyle denenir (planlayici/oneri_denetimi.py);
 `sonuc.uzlasma.degisiklikler[i].durum` "cozuyor" ise o değişiklikle program kuruluyor.
@@ -77,7 +77,7 @@ def planla(
     max_deneme: int = 3,
     zaman_siniri_sn: float = 30.0,
     kalite: bool = False,
-    kalite_siniri_sn: float = 15.0,
+    kalite_siniri_sn: float | None = None,
     oneri_denetimi: bool = True,
     zorunlu_ipucu: bool = False,
     onceki: Program | None = None,

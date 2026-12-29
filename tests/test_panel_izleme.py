@@ -267,6 +267,13 @@ def test_altin_kiyasi():
     d = islemler.altin_kiyasi(1, s["istekler"], [*altin[1:], altin[1]])
     assert not d["tam_eslesme"] and d["eslesen"] == [True, True, True, False]
     assert len(d["eksik"]) == 1 and "Veri Yapıları" in d["eksik"][0]
+    # "Yalnız pazartesi ve salı" yerine "öbür üç gün yasak": yazılışı farklı, anlamı aynı
+    gs3 = next(s for s in islemler.senaryolar() if s["id"] == "GS3")
+    k = [dict(x) for x in gs3["beklenen_kosullar"]]
+    assert k[0]["tip"] == "zaman_zorunlu" and k[0]["gunler"] == ["Pazartesi", "Salı"]
+    k[0].update(tip="zaman_yasak", gunler=["Çarşamba", "Perşembe", "Cuma"])
+    a = islemler.altin_kiyasi(3, gs3["istekler"], kosullari_ayristir(k))
+    assert a["ayni_anlam"] and not a["tam_eslesme"] and tam["ayni_anlam"] and not d["ayni_anlam"]
     # Etiketi olmayan isteklerde kıyas yapılmaz
     assert islemler.altin_kiyasi(1, ["Başka bir istek"], altin) is None
     assert islemler.altin_kiyasi(2, s["istekler"], altin) is None

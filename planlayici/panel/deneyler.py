@@ -1,6 +1,6 @@
 """Deney sonuçlarının dökümü: ortalamaların arkasındaki tek tek örnekler ve senaryolar.
 
-Panelin Deney sonuçları sekmesi kullanır. Yeni ölçüm yapılmaz; sayılar `sonuclar/` klasöründeki
+Panelin Deneyler sekmesi kullanır. Yeni ölçüm yapılmaz; sayılar `sonuclar/` klasöründeki
 dosyalardan okunur ve `degerlendirme/rapor.py`'nin tablolarıyla aynı kurallarla sayılır.
 
 Test setlerinin hataları burada görülebilir ama istem değiştirmek için kullanılmaz: o zaman ölçülen

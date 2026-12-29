@@ -279,7 +279,7 @@ def sonuclar(klasor: Path | None = None) -> Bulgu:
     n = len(list(klasor.glob("*.json"))) if klasor.is_dir() else 0
     if not n:
         return Bulgu(
-            "bilgi", "Deney sonuçları yok", "Panelin Deney sonuçları sekmesi boş görünür; başka her şey çalışır.",
+            "bilgi", "Deney sonuçları yok", "Panelin Deneyler sekmesi boş görünür; başka her şey çalışır.",
             "Ekipte paylaşılan sonuclar_yedek_*.zip'i repo köküne açın (kurulum betiği zip'i kendisi bulup açar).",
         )
     return Bulgu("tamam", f"Deney sonuçları: {n} dosya", str(klasor))

@@ -204,7 +204,7 @@ function kosulSatiri(k, i) {
     el("input", { type: "checkbox", class: "anahtar", role: "switch", checked: k.etkin, disabled: D.mesgul, title: k.etkin ? "Koşulu kapat" : "Koşulu aç",
       "aria-label": `${kosulAdi(i)} koşulunu ${k.etkin ? "kapat" : "aç"}`, onchange: () => kosulAcKapa(i) }),
     el("div", { class: "kosul-govde" }, kosulMetni(k),
-      k.etikette === false && !D.duzenlendi ? el("span", { class: "rozet uyari", title: "Senaryonun elle yazılmış etiketindekilerle birebir aynı değil" }, "etiketten farklı") : null,
+      k.etikette === false && !D.duzenlendi && !(D.altin && D.altin.ayni_anlam) ? el("span", { class: "rozet uyari", title: "Senaryonun elle yazılmış etiketindekilerle birebir aynı değil" }, "etiketten farklı") : null,
       k.gevsetildi ? el("span", { class: "rozet tercih" }, "gevşetildi") : k.uzlasmayla ? el("span", { class: "rozet tercih" }, "uzlaşmayla değişti") : null),
     durum,
     el("div", { class: "kosul-araclari" },

@@ -1,9 +1,9 @@
 """Demo: Türkçe isteklerden ders programını tek sayfalık bir HTML'e döker (sunum için).
 
-    python -m planlayici.demo "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"
+    python -m planlayici.demo "Murat Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"
     python -m planlayici.demo --senaryo S4                    # senaryo setinden istekler (LLM ile)
     python -m planlayici.demo --senaryo ES5 --altin           # LLM'siz: senaryonun altın koşulları
-    python -m planlayici.demo --kosullar veriler/ornek_kosullar.json
+    python -m planlayici.demo --kosullar veriler/gazi_kosullar.json
     python -m planlayici.demo --senaryo S7 --kiyas            # sadece LLM'in programını da göster
     python -m planlayici.demo --senaryo S7 --ac               # sayfayı tarayıcıda aç
 
@@ -44,7 +44,7 @@ SENARYO_SETLERI = (
     (KOK / "deneyler" / "ikinci_bolum" / "senaryolar.json", KOK / "veriler" / "ikinci_bolum.json"),
     (KOK / "deneyler" / "gazi_bilgisayar" / "senaryolar.json", KOK / "veriler" / "gazi_bilgisayar.json"),
 )
-VARSAYILAN_VERI = KOK / "veriler" / "ornek_bolum.json"
+VARSAYILAN_VERI = KOK / "veriler" / "gazi_bilgisayar.json"
 VARSAYILAN_CIKTI = KOK / "sonuclar" / "demo.html"
 
 
@@ -348,7 +348,7 @@ def main(argv: list[str] | None = None) -> Path:
     ap.add_argument("--senaryo", help="istekleri senaryo setinden al (ör. S4, ES5)")
     ap.add_argument("--altin", action="store_true", help="LLM'siz: senaryonun altın koşullarını kullan")
     ap.add_argument("--kosullar", help="LLM'siz: koşulları bu JSON dosyasından al")
-    ap.add_argument("--veri", help="bölüm verisi (varsayılan: senaryonun bölümü ya da örnek bölüm)")
+    ap.add_argument("--veri", help="bölüm verisi (varsayılan: senaryonun bölümü ya da Gazi BM)")
     ap.add_argument("--kiyas", action="store_true", help="sadece LLM'in programını da üret ve göster")
     ap.add_argument("--llm-kontrol-yok", action="store_true", help="doğrulayıcının LLM öz-kontrolünü kapat")
     ap.add_argument("--kalite-yok", action="store_true", help="program kalitesi aşamasını kapat")

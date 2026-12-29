@@ -1,11 +1,12 @@
 """Komut satırı: Türkçe isteklerden ders programı üretir.
 
-    python -m planlayici "Ahmet Hoca cuma gelemiyor" "2. sınıflar mümkünse sabah olsun"
-    python -m planlayici --kosullar ornek_kosullar.json     # LLM'siz: koşullar doğrudan JSON
+    python -m planlayici "Murat Hoca cuma gelemiyor" "2. sınıflar mümkünse sabah olsun"
+    python -m planlayici --kosullar veriler/gazi_kosullar.json  # LLM'siz: koşullar doğrudan JSON
     python -m planlayici --kalite "..."                     # program kalitesini de iyileştir
     python -m planlayici --kosullar k.json --kaydet p.json  # programı dosyaya yaz
     python -m planlayici --kosullar yeni.json --onceki p.json  # p.json'daki programı en az değiştirerek güncelle
 
+Bölüm verilmezse Gazi BM kullanılır; kurgusal bölümler için --veri veriler/ornek_bolum.json.
 Çözüm yoksa çelişen her koşul için çözücünün bulduğu en küçük gevşetme de yazılır.
 LLM ayarı .env'den okunur (bkz. docs/YEREL_LLM.md). Mock modda LLM boş koşul döndürür.
 """
@@ -20,6 +21,7 @@ from planlayici.alan import Bolum
 from planlayici.cozucu import coz
 from planlayici.cozucu_onerileri import cozucu_onerileri, oneri_cumlesi
 from planlayici.degerlendirme.degisim import degisim_satirlari, program_degisimi
+from planlayici.demo import VARSAYILAN_VERI
 from planlayici.girdi import bolum_oku, kosullari_oku, program_oku
 
 
@@ -32,7 +34,7 @@ def _yazdir_program(bolum: Bolum, program) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m planlayici", description=__doc__.splitlines()[0])
     ap.add_argument("istekler", nargs="*", help="Türkçe istekler (her biri ayrı tırnak içinde)")
-    ap.add_argument("--veri", default="veriler/ornek_bolum.json", help="bölüm verisi JSON")
+    ap.add_argument("--veri", default=str(VARSAYILAN_VERI), help="bölüm verisi JSON (varsayılan: Gazi BM)")
     ap.add_argument("--kosullar", help="LLM yerine doğrudan koşul JSON dosyası")
     ap.add_argument("--llm-kontrol-yok", action="store_true", help="doğrulayıcının LLM öz-kontrolünü kapat")
     ap.add_argument("--zaman-siniri", type=float, default=30.0, help="çözücü süre sınırı (sn)")
@@ -40,7 +42,7 @@ def main() -> None:
         "--kalite", action="store_true",
         help="çözümden sonra program kalitesini iyileştir (aynı derslik, toplu saatler; bkz. docs/PROGRAM_KALITESI.md)",
     )
-    ap.add_argument("--kalite-siniri", type=float, default=15.0, help="kalite aşamasının süre sınırı (sn)")
+    ap.add_argument("--kalite-siniri", type=float, help="kalite aşamasının süre sınırı (sn; varsayılan 15, Gazi BM'de 1)")
     ap.add_argument("--kaydet", metavar="DOSYA", help="bulunan programı JSON olarak yaz")
     ap.add_argument(
         "--onceki", metavar="DOSYA",

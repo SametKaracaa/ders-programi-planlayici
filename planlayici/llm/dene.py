@@ -12,9 +12,9 @@ from planlayici.llm.istemci import LLMBaglantiHatasi, MockIstemci, istemci_olust
 
 KOK = Path(__file__).resolve().parents[2]
 # Test setinde (deneyler/) OLMAYAN bir cümle: bağlantı testi ölçümü etkilemesin
-ORNEK_ISTEK = "Mehmet Hoca perşembe günleri gelemiyor."
+ORNEK_ISTEK = "Adem Hoca perşembe günleri gelemiyor."
 BEKLENEN = {
-    "tip": "zaman_yasak", "hedef_turu": "hoca", "hedef_id": "H3",
+    "tip": "zaman_yasak", "hedef_turu": "hoca", "hedef_id": "H12",
     "gunler": ["Perşembe"], "saatler": None, "zorunlu": True,
 }
 
@@ -45,7 +45,7 @@ def _adimlar(istemci) -> None:
     from planlayici.alan import Bolum
     from planlayici.kosullar import kanonik, kosullari_ayristir
 
-    bolum = Bolum.yukle(KOK / "veriler" / "ornek_bolum.json")
+    bolum = Bolum.yukle(KOK / "veriler" / "gazi_bilgisayar.json")
     t = time.perf_counter()
     try:
         kosullar = Ayristirici(istemci, bolum).ayristir(ORNEK_ISTEK)
