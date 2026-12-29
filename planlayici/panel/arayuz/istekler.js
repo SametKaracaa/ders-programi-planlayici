@@ -30,9 +30,17 @@ function kosulAdi(i) {
   return ayni.length > 1 ? `${no + 1}${String.fromCharCode(97 + ayni.findIndex((x) => x.i === i))}` : String(no + 1);
 }
 
-// Yeni istekleri taslak olarak ekler; bir metinde birden çok satır varsa her biri ayrı istektir
+// Her satır ayrı istektir. Yapıştırılan listenin imleri atılır; "1." yalnızca bütün satırlar sırayla numaralıysa
+// liste numarasıdır ("2. sınıfların dersleri…" olduğu gibi kalır).
+function isteklereBol(metin) {
+  const satirlar = metin.split("\n").map((m) => m.replace(/^\s*[-•*]\s+/u, "").trim()).filter(Boolean);
+  const numarali = satirlar.length > 1 && satirlar.every((m, i) => new RegExp(`^${i + 1}[.)]\\s+(?!sınıf)`, "iu").test(m));
+  return numarali ? satirlar.map((m) => m.replace(/^\d+[.)]\s+/, "")) : satirlar;
+}
+
+// Yeni istekleri taslak olarak ekler
 function satirEkle(metin) {
-  const yeni = metin.split("\n").map((m) => m.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").trim()).filter(Boolean);
+  const yeni = isteklereBol(metin);
   if (!yeni.length) return false;
   if (D.satirlar.length + yeni.length > EN_COK_ISTEK) {
     bildir(`En çok ${EN_COK_ISTEK} istek yazılabilir.`, "kotu");
