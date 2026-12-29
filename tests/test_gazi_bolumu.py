@@ -121,3 +121,14 @@ def test_alisilmis_blok_kural_degildir(gazi):
     kosullar = kosullari_ayristir([{"tip": "zaman_zorunlu", "hedef_turu": "hoca", "hedef_id": "H8", "gunler": None, "saatler": [9]}])
     cozum = coz(gazi, kosullar, kalite=True, kalite_siniri_sn=0.5)
     assert cozum.durum == "cozuldu" and kosul_saglaniyor_mu(kosullar[0], gazi, cozum.program)
+
+
+def test_ilk_program_duzenli_kurulur(gazi):
+    """Her ders tek derslikte ve sınıfların günü toplu; koşullar yine sağlanır."""
+    kosullar = kosullari_ayristir(SENARYOLAR[0]["beklenen_kosullar"])
+    cozum = coz(gazi, kosullar, kalite=True, zorunlu_ipucu=True, kalite_siniri_sn=1.0)
+    olcu = program_kalitesi(gazi, cozum.program)
+    assert olcu["derslik_degisimi"] == olcu["parcali_gun"] == olcu["tek_saatlik_parca"] == 0
+    assert olcu["grup_boslugu"] <= 10  # bu aşamadan önce 33'tü; tam değer işletim sistemine göre değişebilir
+    assert all(kosul_saglaniyor_mu(k, gazi, cozum.program) for k in kosullar)
+    assert not denetle(gazi, cozum.program, kosullar).temel_ihlaller

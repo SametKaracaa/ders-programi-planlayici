@@ -190,3 +190,74 @@ def test_komut_istemcisi_sorunu_tek_cumleyle_soyler(ollama, monkeypatch, capsys)
     monkeypatch.setenv("LLM_SAGLAYICI", "mock")
     assert isinstance(komut_istemcisi(), MockIstemci)
     assert "LLM_SAGLAYICI=mock" in capsys.readouterr().err
+
+
+# --- akan cevap ve hazırlık ------------------------------------------------------------------------
+
+
+class _Akis(list):
+    """openai'nin akış nesnesi gibi: `with` ile açılır, kapanınca sunucu üretimi bırakır."""
+
+    kapandi = False
+
+    def __enter__(self):
+        return iter(self)
+
+    def __exit__(self, *_):
+        self.kapandi = True
+
+
+def _parcalar(*metinler, bitis="stop"):
+    p = [SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=m), finish_reason=None)], usage=None) for m in metinler]
+    p.append(SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None), finish_reason=bitis)], usage=None))
+    p.append(SimpleNamespace(choices=[], usage=SimpleNamespace(prompt_tokens=90, completion_tokens=4)))
+    return _Akis(p)
+
+
+def test_akan_cevap_parca_parca_gelir():
+    ist, sahte = _istemci([_parcalar('{"a"', ": 1}")])
+    gorulen = []
+    ist.akis = gorulen.append
+    assert ist.sohbet([{"role": "user", "content": "x"}], SEMA) == '{"a": 1}'
+    assert gorulen == ['{"a"', '{"a": 1}'] and ist.son_kullanim == {"prompt_token": 90, "cevap_token": 4}
+    assert sahte.istekler[0]["stream"] and sahte.istekler[0]["response_format"]["type"] == "json_schema"
+
+
+def test_akis_durdurulunca_baglanti_kapanir():
+    parcalar = _parcalar("bir", "iki", "üç")
+    ist, _ = _istemci([parcalar])
+
+    class Dur(Exception):
+        pass
+
+    def akis(metin):
+        if metin == "biriki":
+            raise Dur
+
+    ist.akis = akis
+    with pytest.raises(Dur):
+        ist.sohbet([{"role": "user", "content": "x"}])
+    assert parcalar.kapandi
+
+
+def test_akis_yarida_kesilirse_anlasilir_hata():
+    # openai, okurken kopan bağlantıyı HTTP kütüphanesinin hatasıyla bildirir
+    Kopma = type("RemoteProtocolError", (Exception,), {"__module__": "httpx2"})
+
+    class Kopan(_Akis):
+        def __enter__(self):
+            yield self[0]
+            raise Kopma("peer closed connection")
+
+    ist, _ = _istemci([Kopan(_parcalar("bir"))])
+    ist.akis = lambda metin: None
+    with pytest.raises(LLMBaglantiHatasi, match="yarıda kesildi"):
+        ist.sohbet([{"role": "user", "content": "x"}])
+
+
+def test_hazirla_tek_token_ister_ve_sayilmaz():
+    ist, sahte = _istemci([_yanit("x")], dusunme="none")
+    ist._istemci.with_options = lambda **_: ist._istemci
+    ist.hazirla([{"role": "system", "content": "uzun istem"}])
+    assert sahte.istekler[0]["max_tokens"] == 1 and sahte.istekler[0]["reasoning_effort"] == "none"
+    assert ist.cagri_sayisi == 0 and ist.prompt_token == 0

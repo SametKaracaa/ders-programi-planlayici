@@ -18,7 +18,8 @@ from planlayici.cozucu import coz
 from planlayici.kosullar import kosullari_ayristir
 from planlayici.llm.istemci import MockIstemci, yerel_adres, yerel_agda_mi
 from planlayici.panel import deneyler, islemler
-from planlayici.panel.sunucu import PanelSunucusu
+from planlayici.panel.__main__ import acik_panel
+from planlayici.panel.sunucu import PanelSunucusu, kod_surumu
 
 KOK = Path(__file__).resolve().parents[1]
 
@@ -281,6 +282,18 @@ def test_planla_isi_cozulebilir(monkeypatch):
     assert all(a["durum"] == "bitti" and "_t" not in a for a in adimlar)
 
 
+def test_bolumde_olmayan_hocanin_kosulu_kapali_gelir(monkeypatch):
+    """Model, bölümde olmayan hoca yerine başkasını seçerse koşul çözücüye gitmez; kullanıcı açarsa gider."""
+    ders_blok = _kosul(tip="ders_blok", ders_id="BMT301", blok_uzunlugu=2)
+    monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock(
+        [json.dumps({"kosullar": [CUMA_H1]}), json.dumps({"kosullar": [ders_blok]})]))
+    s = islemler.planla_isi(islemler.Is("planla"), 1, ["Kerem Hoca cuma gelemiyor", "Algoritma Analizi ikişer saat blok olsun"],
+                            "m", llm_kontrol=False, kalite=False)
+    assert [k["etkin"] for k in s["kosullar"]] == [False, True] and s["gonderilen"] == [1]
+    assert "Kerem" in s["kosullar"][0]["soz_uyarilari"][0] and not s["kosullar"][1]["soz_uyarilari"]
+    assert s["cozum"]["durum"] == "cozuldu" and s["cozum"]["kosul_sonuclari"] == [True]
+
+
 def test_planla_isi_celiskide_llm_uzlastirici(monkeypatch):
     yalniz_pzt = _kosul(tip="zaman_yasak", hedef_turu="hoca", hedef_id="H1",
                         gunler=["Salı", "Çarşamba", "Perşembe", "Cuma"], saatler=None)
@@ -401,10 +414,12 @@ def test_sunucu_sayfalar_ve_veri(sunucu):
     kod, basliklar, govde = _istek(sunucu, "/")
     assert kod == 200 and "Ders Programı Planlayıcı" in govde.decode("utf-8")
     assert basliklar["Cache-Control"] == "no-store"
-    for ad in ("/panel.css", "/panel.js", "/akis.js", "/program.js", "/baslangic.js", "/deney.js", "/sistem.js"):
+    for ad in ("/panel.css", "/panel.js", "/istekler.js", "/akis.js", "/program.js", "/baslangic.js", "/deney.js", "/sistem.js"):
         assert _istek(sunucu, ad)[0] == 200, ad
     kod, durum = _json(sunucu, "/api/durum")
     assert kod == 200 and [b["no"] for b in durum["bolumler"]] == [3, 1, 2] and not durum["llm_isi_suruyor"]
+    assert [b["kurgusal"] for b in durum["bolumler"]] == [False, True, True] and all(b["secim_adi"] for b in durum["bolumler"])
+    assert durum["guncel"] and durum["surum"] == kod_surumu()
     assert durum["suren_is"] is None and durum["model_gb"]["gemma4:12b"][1] > 8  # Sistem sekmesindeki bellek
     assert durum["ornek_istekler"] == {"1": list(islemler.ORNEK_ISTEKLER[1]), "2": [], "3": list(islemler.ORNEK_ISTEKLER[3])}
     assert len(_json(sunucu, "/api/senaryolar")[1]) == 19
@@ -559,3 +574,54 @@ def test_sunucu_kopan_baglanti_hata_dokmez(sunucu, monkeypatch, capsys):
         if "process_request_thread" in t.name:
             t.join(10)
     assert capsys.readouterr().err == ""
+
+
+def test_sunucu_soz(sunucu):
+    kod, s = _json(sunucu, "/api/soz", {"bolum": 3, "istekler": ["Ahmet Hoca cuma gelemiyor", "Murat Hoca salı gelsin"]})
+    assert kod == 200 and [b["ad"] for b in s["istekler"][0]["bilinmeyen"]] == ["Ahmet"]
+    assert s["istekler"][1] == {"taninan": ["Prof. Dr. Murat Dörterler", "Salı"], "bilinmeyen": []}
+    assert _json(sunucu, "/api/soz", {"bolum": 3, "istekler": "metin"})[0] == 400
+
+
+def test_hazirlik(monkeypatch):
+    """Model arka planda hazırlanır; hata panelin işini bozmaz, kayıttan oynatmada hiç başlamaz."""
+    cagrilar = []
+
+    class Sahte:
+        def hazirla(self, mesajlar):
+            cagrilar.append(mesajlar)
+            if len(cagrilar) == 2:
+                raise RuntimeError("Ollama kapandı")
+
+    monkeypatch.setattr(islemler, "canli_istemci", lambda model: Sahte())
+    monkeypatch.setattr(islemler, "bellekte_tut", lambda model: None)
+    kip = {"kayit": ""}
+    monkeypatch.setattr(islemler, "llm_ayarlari", lambda: {"base_url": "", **kip})
+    h = islemler.Hazirlik()
+
+    def bekle():
+        for _ in range(200):
+            if h.sozluk()["durum"] != "suruyor":
+                return h.sozluk()
+            time.sleep(0.01)
+
+    h.baslat("m", 1)
+    d = bekle()
+    assert (d["durum"], d["model"], d["bolum"]) == ("hazir", "m", 1)
+    assert cagrilar[0][0]["role"] == "system" and "Ahmet Yılmaz" in cagrilar[0][0]["content"]  # ayrıştırıcının istemi
+    h.baslat("m", 1)
+    assert bekle()["durum"] == "hata" and "Ollama kapandı" in h.sozluk()["hata"]
+    kip["kayit"] = "oynat"
+    h.baslat("m", 1)
+    assert len(cagrilar) == 2
+
+
+def test_acik_panel_yeniden_acilmaz(sunucu):
+    """Kısayola ikinci kez basınca aynı sürümle, aynı kiple çalışan panel açılır."""
+    port = int(sunucu.rsplit(":", 1)[1])
+    kayittan = islemler.llm_ayarlari()["kayit"] == "oynat"
+    assert acik_panel("127.0.0.1", port, kayittan) == sunucu
+    assert acik_panel("127.0.0.1", port, not kayittan) is None
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        assert acik_panel("127.0.0.1", s.getsockname()[1], kayittan) is None

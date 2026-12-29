@@ -212,7 +212,7 @@ def tani(istek: str, bolum: Bolum) -> Taninan:
                 (max(SequenceMatcher(None, onceki, p).ratio() for p in liste), h.ad)
                 for h, liste in ((h, parcalar[h.id]) for h in bolum.hocalar) if liste
             ]
-            oneriler[ad] = [a for o, a in sorted(benzer, reverse=True)[:3] if o >= 0.4]
+            oneriler[ad] = [a for o, a in sorted(benzer, reverse=True)[:3] if o >= 0.6]
 
     siniflar = {g.id: _sinif_no(g.ad) for g in bolum.gruplar}
     istenen = _istekteki_siniflar(metin, sozcukler, max((n for n in siniflar.values() if n), default=None))

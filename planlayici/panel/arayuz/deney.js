@@ -110,7 +110,7 @@ function ozetiCiz() {
     kpi("Sadece LLM", p.sadece_llm, p.sadece_llm.program > 0 && p.sadece_llm.gecerli === p.sadece_llm.program, `${p.sadece_llm.kosu} koşu · ${p.sadece_llm.senaryo} senaryo denemesi`),
     kpi("Altın koşullar (LLM'siz üst sınır)", p.altin, p.altin.gecerli === p.altin.program, `${p.altin.kosu} koşu · ${p.altin.senaryo} senaryo denemesi`));
   const aciklama = el("p", { class: "ikincil-metin kucuk aciklama" },
-    "Program veren senaryo denemelerinde temel kurallara (çakışma, kapasite, ders saati) uyan program sayısı. Çözülemez senaryolarda doğru davranış program vermemektir; bu yüzden toplamlar senaryo sayısından az.");
+    "Program veren senaryo denemelerinde temel kurallara (çakışma, kapasite, ders saati) uyan program sayısı. Çözülemez senaryolarda doğru davranış program vermemektir; bu yüzden toplamlar senaryo sayısından az. Ölçümler iki kurgusal bölümde yapıldı; Gazi Bilgisayar Mühendisliği'nde ölçüm yapılmadı.");
 
   const sira = Number($("#olcut-secimi").value || 0);
   const satirBasligi = (d.bolumler[0] && d.bolumler[0].satirlar[sira] && d.bolumler[0].satirlar[sira].baslik) || "";
@@ -269,7 +269,7 @@ function istekleriDene(no, istekler) {
   baslangicaDon();
   formuDoldur({ bolum: no, istekler });
   location.hash = "planla";
-  $("#planla-dugme").focus();
+  $("#ana-dugme").focus();
 }
 
 function ornekAyrintisi(dokum, s, sutunlar) {

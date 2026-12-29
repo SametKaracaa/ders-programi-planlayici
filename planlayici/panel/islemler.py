@@ -49,6 +49,7 @@ BOLUMLER = {
         "senaryolar": KOK / "deneyler" / "gazi_bilgisayar" / "senaryolar.json",
         "kisa_ad": "Gazi Bilgisayar Mühendisliği",
         "dugme_adi": "Gazi BM",
+        "secim_adi": "Gazi Bilgisayar Mühendisliği",
         "kalite_siniri_sn": 1.0,  # bölüm büyük: 15 sn'lik sınır yarım dakika sürüyor, kazancı küçük
     },
     1: {
@@ -56,12 +57,14 @@ BOLUMLER = {
         "senaryolar": KOK / "deneyler" / "senaryolar.json",
         "kisa_ad": "Bilgisayar Mühendisliği",
         "dugme_adi": "Kurgusal 1",
+        "secim_adi": "Kurgusal 1: Bilgisayar",
     },
     2: {
         "veri": KOK / "veriler" / "ikinci_bolum.json",
         "senaryolar": KOK / "deneyler" / "ikinci_bolum" / "senaryolar.json",
         "kisa_ad": "Elektrik-Elektronik Mühendisliği",
         "dugme_adi": "Kurgusal 2",
+        "secim_adi": "Kurgusal 2: Elektrik-Elektronik",
     },
 }
 OLCULEN_BOLUMLER = (1, 2)  # deney sonuçları yalnızca bunlar için var
@@ -125,6 +128,7 @@ def bolum_sozlugu(no: int) -> dict:
         "ad": b.ad,
         "kisa_ad": BOLUMLER[no]["kisa_ad"],
         "dugme_adi": BOLUMLER[no]["dugme_adi"],
+        "tipik_bloklu": b.tipik_blok is not None,
         "gunler": list(GUNLER),
         "saatler": list(SAATLER),
         # saat → [başlangıç, bitiş, sonraki dilim bitişik mi]

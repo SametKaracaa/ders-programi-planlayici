@@ -1,5 +1,5 @@
 "use strict";
-/* Tema, kurulum denetimi, yerel modeller (Sistem sekmesi) ve ajanların istemleri (Nasıl çalışır sekmesi). */
+/* Tema, kurulum denetimi, yerel modeller (Sistem sekmesi); koşul tipleri ve ajanların istemleri (Nasıl çalışır sekmesi). */
 
 // ==================================================================== tema
 
@@ -124,6 +124,41 @@ function modelleriGoster() {
       + "Karta sığmayan model işlemcide de çalışır ama çok yavaşlar. Aynı anda tek model yüklü kalsın."));
 }
 
+// ==================================================================== nasıl çalışır: koşul tipleri
+
+const TIP_ANLAMI = {
+  zaman_yasak: "O gün ya da saatlerde ders olmaz (hoca, sınıf ya da ders için).",
+  zaman_zorunlu: "Ders yalnızca o gün ya da saatlerde olabilir.",
+  gunluk_max_saat: "Hocanın ya da sınıfın bir gündeki ders saati sınırlanır.",
+  ders_blok: "Dersin saatleri verilen uzunlukta kesintisiz bloklara bölünür.",
+  ders_derslik: "Ders hep o derslikte yapılır.",
+  bos_gun: "Haftanın en az bir günü boş kalır; hangisi olacağını çözücü seçer.",
+  ayni_gun_olmasin: "Bu derslerden ikisi aynı güne konmaz.",
+};
+
+// Örnekler seçili bölümün senaryolarından; o tip senaryolarda yoksa bölümün kendi adlarıyla kurulur
+function tipOrnegi(tip) {
+  for (const s of D.senaryolar.filter((x) => x.bolum === D.bolumNo)) {
+    const i = s.beklenen_kosullar.findIndex((k) => k.tip === tip);
+    if (i >= 0 && s.istekler.length === s.beklenen_kosullar.length) return s.istekler[i];
+  }
+  const b = bolum();
+  if (tip === "bos_gun") return `${kisaHoca(b.hocalar[0].ad).split(" ")[0]} Hoca'nın haftada bir günü boş olsun.`;
+  const grup = b.dersler[b.dersler.length - 1].grup_id;
+  const [x, y] = b.dersler.filter((d) => d.grup_id === grup);
+  return tip === "ayni_gun_olmasin" ? `${sadeDersAdi(x.ad)} ile ${sadeDersAdi(y.ad)} aynı gün olmasın.` : "";
+}
+
+function nasilSekmesiAcildi() {
+  doldur($("#tip-tablosu"), el("div", { class: "tablo-kap" }, el("table", { class: "tablo" },
+    el("thead", {}, el("tr", {}, el("th", {}, "Örnek istek"), el("th", {}, "Çözücüde ne olur?"), el("th", {}, "Koşulun adı"))),
+    el("tbody", {}, Object.entries(TIP_ANLAMI).map(([tip, anlam]) => el("tr", {},
+      el("td", {}, tipOrnegi(tip)), el("td", {}, anlam), el("td", {}, el("code", {}, tip))))))));
+  const aralik = (ilk, son) => `${dilimBasi(ilk)}–${dilimSonu(son)}`;
+  $("#saat-notu").textContent = `Bu bölümde “sabah” ${aralik(9, 12)}, “öğleden sonra” ${aralik(13, 16)} demektir.`;
+  istemleriGoster(D.bolumNo);
+}
+
 // ==================================================================== ajanların istemleri
 
 const istemOnbellek = new Map();
@@ -151,7 +186,7 @@ async function istemleriGoster(no = istemBolumNo || D.bolumNo) {
   const acik = new Set($$("details[open][data-ajan]", kap).map((x) => x.dataset.ajan));
   doldur(kap, istemOnbellek.get(no).map((i) => el("details", { class: "istem", dataset: { ajan: i.ajan }, open: acik.has(i.ajan) },
     el("summary", {}, el("i", { class: "renk", dataset: { ajan: i.ajan }, "aria-hidden": "true" }), el("b", {}, AJANLAR[i.ajan].ad),
-      el("span", { class: "ikincil-metin kucuk" }, `${AJANLAR[i.ajan].is} · ${sayi(i.istem.length, 0)} karakter`)),
+      el("span", { class: "ikincil-metin kucuk" }, `${AJANLAR[i.ajan].is}, ${sayi(i.istem.length, 0)} karakter`)),
     el("pre", { tabindex: "0" }, i.istem),
     metinKutusu("Cevabın uyması gereken JSON şeması", JSON.stringify(i.sema, null, 2), false))));
 }

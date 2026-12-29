@@ -177,6 +177,29 @@ def test_durdurma_her_cagrida_gecerli(kacinci, monkeypatch):
     assert not yonetici.calisiyor_mu() and yonetici.suren() is None
 
 
+def test_durdurma_cevap_yazilirken_de_gecerli(monkeypatch):
+    """Canlı modelin cevabı yarıdayken Durdur: cevabın bitmesi beklenmez, yazılan kısım o ana dek görünür."""
+    yonetici, gorulen = islemler.IsYoneticisi(), []
+
+    class Akan(MockIstemci):
+        akis = None
+
+        def sohbet(self, mesajlar, json_semasi=None):
+            for n in (5, 10, 15):
+                self.akis(CEVAP[:n])
+                gorulen.append(yonetici.suren().sozluk()["cagrilar"][0]["canli"])
+                if n == 10:
+                    yonetici.suren().durdur()
+            raise AssertionError("durdurulan cevap sürdü")
+
+    CEVAP = json.dumps({"kosullar": [CUMA_H1]}, ensure_ascii=False)
+    istemci = Akan([])
+    istemci.model = "mock-model"
+    monkeypatch.setattr(islemler, "istemci_kur", lambda m: istemci)
+    d = _bekle(yonetici.baslat("planla", lambda i: islemler.planla_isi(i, 1, ["Ahmet Hoca cuma gelemiyor"], "m", kalite=False)))
+    assert d["durum"] == "durduruldu" and gorulen == [CEVAP[:5], CEVAP[:10]] and istemci.akis is None
+
+
 # --- kayıttan oynatma ------------------------------------------------------------------------------------
 
 
@@ -306,3 +329,13 @@ def test_ornek_istekler_tek_yerde():
     """Örnek istekler sunucudan gelir (islemler.ORNEK_ISTEKLER); kayıt da aynılarıyla yapılır."""
     for ad, metin in BETIKLER.items():
         assert not [i for liste in islemler.ORNEK_ISTEKLER.values() for i in liste if i in metin], ad
+
+
+def test_arayuzde_kurgusal_bolumden_ornek_kalmadi():
+    """Örnekler seçili bölümün verisinden kurulur; sayfaya elle yazılmış kurgusal ad ya da saat yoktur."""
+    kurgusal = islemler.bolum_yukle(1)
+    adlar = {h.ad.split()[-2] + " Hoca" for h in kurgusal.hocalar} | {d.ad for d in kurgusal.dersler} | {r.ad for r in kurgusal.derslikler}
+    gercek = {d.ad.split(" (")[0] for d in islemler.bolum_yukle(3).dersler}
+    for ad, metin in {**BETIKLER, "index.html": SAYFA}.items():
+        assert not {a for a in adlar - gercek if re.search(rf"\b{re.escape(a)}\b", metin)}, ad
+    assert "09:00" not in SAYFA and "17:00" not in SAYFA

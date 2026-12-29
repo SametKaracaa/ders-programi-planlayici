@@ -54,13 +54,12 @@ EN_BUYUK_GOVDE = 2_000_000
 
 
 def kod_surumu() -> str:
-    """Panelin çalıştırdığı dosyaların özeti. Açık bir panel, güncellenen dosyaları bundan fark eder: arayüz
-    diskten okunur ama Python kodu paneli kapatıp açınca değişir."""
+    """Panelin Python dosyalarının özeti. Açık bir panel, kodun güncellendiğini bundan fark eder: arayüz
+    dosyaları her istekte diskten okunur ama Python kodu ancak paneli kapatıp açınca değişir."""
     h = hashlib.sha256()
-    for p in sorted(KOD.rglob("*")):
-        if p.suffix in (".py", *_TURLER):
-            d = p.stat()
-            h.update(f"{p.relative_to(KOD).as_posix()} {d.st_size} {d.st_mtime_ns}\n".encode())
+    for p in sorted(KOD.rglob("*.py")):
+        d = p.stat()
+        h.update(f"{p.relative_to(KOD).as_posix()} {d.st_size} {d.st_mtime_ns}\n".encode())
     return h.hexdigest()[:12]
 
 
@@ -233,7 +232,10 @@ class Isleyici(BaseHTTPRequestHandler):
                     "guncel": self.server.surum == kod_surumu(),
                     "kayittan": islemler.llm_ayarlari()["kayit"] == "oynat",
                     "bolumler": [
-                        {"no": no, "ad": islemler.bolum_yukle(no).ad, "kisa_ad": ayar["kisa_ad"], "dugme_adi": ayar["dugme_adi"]}
+                        {
+                            "no": no, "ad": islemler.bolum_yukle(no).ad, "kurgusal": no in islemler.OLCULEN_BOLUMLER,
+                            **{a: ayar[a] for a in ("kisa_ad", "dugme_adi", "secim_adi")},
+                        }
                         for no, ayar in islemler.BOLUMLER.items()
                     ],
                     "ornek_istekler": {str(no): list(i) for no, i in islemler.ORNEK_ISTEKLER.items()},
