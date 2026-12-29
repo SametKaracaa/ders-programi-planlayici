@@ -93,7 +93,7 @@ function seritDugumleri() {
   } else {
     const llmsiz = D.cozuluyor ? ["calisiyor", "program kuruyor"] : D.cozHatasi ? ["hata", "çalışmadı"] : [bekler, bekleme];
     d.push({
-      ad: "Çözücü", ajan: "cozucu", durum: coz ? coz.durum : llmsiz[0], alt: coz ? coz.ayrinti : llmsiz[1],
+      ad: "Çözücü", ajan: "cozucu", durum: coz ? coz.durum : llmsiz[0], alt: coz ? (coz.ayrinti || "").replace(/ \(kalite cezası \d+\)$/u, "") : llmsiz[1],
       sure: coz && (coz.sure_sn ?? coz.gecen_sn),
     });
   }
@@ -140,7 +140,7 @@ function nasilMetni() {
   return `${kipMetni()}, ${k.kayittan ? `${k.cagri_sayisi} cevap` : `${k.cagri_sayisi} LLM çağrısı, toplam ${sn(k.sure)}`}`;
 }
 
-const SERIT_IKONU = { bitti: "✓", uyari: "!", hata: "✕", atlandi: "–", durduruldu: "■" };
+const SERIT_IKONU = { bitti: "✓", uyari: "!", hata: "✕", durduruldu: "■" };
 
 function seridiCiz() {
   const canli = D.canli;
@@ -151,8 +151,8 @@ function seridiCiz() {
   $("#serit").title = suruyor || !D.cozum ? "" : nasilMetni() + (kayittan ? ". Model çağrılmadı: kaydedilmiş cevaplar kullanıldı; LLM adımlarının süresi kayıt yapılırken ölçüldü." : "");
   doldur($("#serit"), seritDugumleri().map((n) => {
     const icerik = [
-      el("span", { class: "serit-ad" },
-        el("span", { class: "ikon", "aria-hidden": "true" }, SERIT_IKONU[n.durum] ?? ""), n.ad),
+      el("span", { class: "serit-ad" }, n.ad,
+        el("span", { class: "ikon", "aria-hidden": "true" }, SERIT_IKONU[n.durum] ?? "")),
       el("span", { class: "serit-alt" }, [n.alt, n.sure ? sn(n.sure) : null].filter(Boolean).join(", ")),
     ];
     const sinif = `serit-dugum ${n.durum}`;

@@ -101,7 +101,8 @@ function programKarti() {
   D.yeniProgram = false;
   const siniflar = [...new Map(bolum().gruplar.map((g) => [parseInt(g.ad, 10), g.ad])).keys()];
   doldur($("#sinif-anahtari"), D.gorunum === "grup" && D.duzen === "pano" ? null
-    : siniflar.map((n) => el("span", {}, el("i", { class: "renk-kare", style: `--h:${sinifRengi(n)}`, "aria-hidden": "true" }), `${n}. sınıf`)));
+    : siniflar.map((n) => el("span", {}, el("i", { class: "renk-kare", style: `--h:${sinifRengi(n)}`, "aria-hidden": "true" }), `${n}. sınıf`)),
+  D.duzen === "pano" ? el("span", {}, panoKisaltmalari(D.gorunum)) : null);
   vurgula(D.vurguKosul);
 }
 
@@ -257,8 +258,15 @@ function kisaKod(kod) {
   return `${ortak ? "" : p.harf}${p.no}`;
 }
 const uygulamaMi = (kod) => Boolean((kodParcalari(kod) || {}).uygulama);
-// "Bil. Lab-5" → Lab-5, "Samsung Lab" → Samsung: iki saatlik kutuya sığsın
-const kisaDerslik = (ad) => ad.replace(/^Bil(\.|gisayar) /u, "").replace(/ Lab(oratuvarı)?$/u, "");
+// "Bil. Lab-5" → Lab-5, "Samsung Lab" → S. Lab: iki saatlik kutuya sığsın. Harfli kısaltmaların açılımı panonun altında
+const kisaDerslik = (ad) => ad.replace(/^Bil(\.|gisayar) /u, "").replace(/^(\p{L})\p{L}+ Lab(oratuvarı)?$/u, "$1. Lab").replace(/^Laboratuvarı$/u, "Lab");
+
+// Panodaki kısaltmaların açılımı: "U: uygulama saati, S. Lab: Samsung"
+function panoKisaltmalari(tur) {
+  const lablar = tur === "grup" ? bolum().derslikler.filter((r) => /^\p{L}\. Lab$/u.test(kisaDerslik(r.ad))) : [];
+  return [bolum().dersler.some((d) => uygulamaMi(d.id)) ? "U: uygulama saati" : null,
+    ...lablar.map((r) => `${kisaDerslik(r.ad)}: ${r.ad.split(" ")[0]}`)].filter(Boolean).join(", ");
+}
 
 const sadeDersAdi = (ad) => ad.replace(/ \([A-Z]\d\)$/u, "").replace(/ uygulama$/u, "");
 // "2. Sınıf A1 şubesi" → 2-A1
@@ -269,11 +277,13 @@ function panoKutusu(k, tur, bilgi, stil, onceki) {
   const derslik = bilgi.derslik.get(k.derslik_id) || k.derslik_id;
   const grup = d ? bilgi.grup.get(d.grup_id) : "";
   const hoca = d ? bilgi.hoca.get(d.hoca_id) : "";
+  const kod = kisaKod(k.ders_id);
+  const kodHarfi = (kod.match(/^\p{L}+(?=\d)/u) || [""])[0]; // çok dar kutuda kod harfinden sonra bölünür
   const kutu = el("button", {
-    type: "button", class: `ders${d ? "" : " bilinmeyen"}${onceki ? " tasindi" : ""}`,
+    type: "button", class: `ders${d ? "" : " bilinmeyen"}${onceki ? " tasindi" : ""}${kodHarfi ? " uzun-kod" : ""}`,
     style: `${stil};--h:${d ? d.renk : 0}`, dataset: { ders: k.ders_id }, onclick: () => dersKartiAc(k, kutu),
     "aria-label": `${k.gun} ${saatAraligi(k)}: ${k.ders_id} ${d ? d.ad : ""}, ${hoca}, ${grup}, ${derslik}${onceki ? `; önceki yeri ${onceki}` : ""}`,
-  }, el("b", {}, kisaKod(k.ders_id), uygulamaMi(k.ders_id) ? el("small", {}, "uyg") : null),
+  }, el("b", {}, kodHarfi, kodHarfi ? el("wbr") : null, kod.slice(kodHarfi.length), uygulamaMi(k.ders_id) ? "U" : null),
   el("span", { class: "yer" }, tur === "grup" ? kisaDerslik(derslik) : kisaSinif(grup)),
   d ? el("span", { class: "ders-adi" }, sadeDersAdi(d.ad)) : null);
   kutu.addEventListener("pointerenter", () => dersiVurgula(k.ders_id, kutu));
@@ -497,10 +507,10 @@ function yazdir() {
 // ==================================================================== program analizi
 
 const KALITE_OLCUTLERI = [
-  ["kalite_cezasi", "Kalite cezası", "yandaki üç ölçütün toplamı; çözücünün kalite aşaması bunu azaltır"],
-  ["derslik_degisimi", "Derslik değişimi", "bir dersin kullandığı her ek derslik"],
+    ["derslik_degisimi", "Derslik değişimi", "bir dersin kullandığı her ek derslik"],
   ["parcali_gun", "Parçalı gün", "dersin aynı gündeki her ek bloğu (9–10 ve 14–15 gibi)"],
   ["tek_saatlik_parca", "Tek saatlik parça", "iki yanı da boş olan tek ders saati"],
+  ["kalite_cezasi", "Kalite cezası", "yukarıdaki üçünün toplamı; çözücünün kalite aşaması bunu azaltır"],
   ["grup_boslugu", "Sınıf boşluğu", "sınıfın aynı günkü iki dersi arasındaki boş saatler"],
   ["grup_en_yogun_gun", "En yoğun gün", "bir sınıfın bir gündeki en çok ders saati"],
 ];
@@ -527,11 +537,9 @@ function analizSekmesi() {
   }));
   const gunSayisi = b.saatler.length;
   doldur(kap,
-    el("div", { class: "olcut-satiri" }, KALITE_OLCUTLERI.map(([alan, ad, aciklama]) => el("div", { class: `olcut${alan === "kalite_cezasi" ? " ana" : ""}` },
-      el("div", { class: "etiket" }, ad),
-      el("div", { class: "deger" }, String(c.kalite[alan]), alan === "grup_en_yogun_gun" ? el("small", {}, " saat") : null),
-      el("div", { class: "alt" }, aciklama)))),
-    el("p", { class: "ikincil-metin kucuk aciklama" }, `Hepsinde düşük iyi. Sayılar programdan yeniden hesaplanır (planlayici/degerlendirme/kalite.py)${c.kalite_cezasi == null ? "; bu programda kalite aşaması kapalıydı" : ""}. Son ikisini çözücü ${b.tipik_bloklu ? "program ilk kurulurken azaltır; sonradan gelen değişikliklerde önce programı korur" : "azaltmaya çalışmaz"}.`),
+    el("table", { class: "tablo olcutler" }, el("tbody", {}, KALITE_OLCUTLERI.map(([alan, ad, aciklama]) => el("tr", { class: alan === "kalite_cezasi" ? "ana" : null },
+      el("th", { scope: "row" }, ad), el("td", { class: "sayi" }, String(c.kalite[alan])), el("td", {}, aciklama))))),
+    el("p", { class: "ikincil-metin kucuk aciklama" }, `Hepsinde düşük iyi. Sayılar programdan yeniden hesaplanır${c.kalite_cezasi == null ? "; bu programda kalite aşaması kapalıydı" : ""}. Son ikisini çözücü ${b.tipik_bloklu ? "program ilk kurulurken azaltır; sonradan gelen değişikliklerde önce programı korur" : "azaltmaya çalışmaz"}.`),
     el("div", { class: "isi-izgara" },
       isiTablosu("Sınıfların günlük yükü", "Günde kaç saat ders var? 0, o gün okula gelinmediğini gösterir.", kisaGun, gunluk("grup"), gunSayisi, "saat", "Hafta"),
       isiTablosu("Haftanın yoğunluğu", "Aynı anda işlenen ders sayısı.", kisaGun, saatler, Math.max(1, ...saatler.flatMap((s) => s.degerler)), "ders"),
@@ -624,6 +632,27 @@ function kiyasTablosu(k) {
     el("tbody", {}, satirlar.map(([ad, x, y]) => el("tr", {}, el("th", { scope: "row" }, ad), el("td", {}, x), el("td", {}, y))))));
 }
 
+// Denetleyicinin yazısındaki kimlikler (H4, G3A1, BMT315-A1) adlarıyla yazılır; tanınmayan yazı olduğu gibi kalır
+function ihlalMetni(m) {
+  const bilgi = dersBilgisi();
+  const dersAdi = (id) => (bilgi.dersler.has(id) ? bilgi.dersler.get(id).ad : id);
+  let e = m.match(/^(Hoca|Grup|Derslik) çakışması: (.+) (\S+) (\S+) diliminde (.+)$/u);
+  if (e) {
+    const [, tur, id, gun, saat, dersler] = e;
+    const ad = tur === "Hoca" ? kisaHoca(bilgi.hoca.get(id) || id) : (tur === "Grup" ? bilgi.grup : bilgi.derslik).get(id) || id;
+    return [`${tur === "Grup" ? "Sınıf" : tur} çakışması: `, el("b", {}, ad), `, ${gun} ${saat}: ${dersler.split(", ").map(dersAdi).join(" ve ")}`];
+  }
+  e = m.match(/^Bilinmeyen derslik id: (.+)$/u);
+  if (e) return [...bilgi.derslik.values()].includes(e[1]) ? `Dersliğin kimliği yerine adını yazmış: ${e[1]}` : `Bölümde olmayan derslik: ${e[1]}`;
+  e = m.match(/^Bilinmeyen ders id: (.+)$/u);
+  if (e) return `Bölümde olmayan ders: ${e[1]}`;
+  e = m.match(/^Derslik uygunsuz: (\S+) dersliği (\S+) için (.+)$/u);
+  if (e) return `Uygun olmayan derslik: ${dersAdi(e[2])}, ${bilgi.derslik.get(e[1]) || e[1]} (tür ya da kapasite)`;
+  e = m.match(/^(Eksik|Fazla) ders saati: (\S+) (.+)$/u);
+  if (e) return `${e[1]} ders saati: ${dersAdi(e[2])}, ${e[3]}`;
+  return m;
+}
+
 function kiyasProgrami(k) {
   if (!k.atamalar) {
     return el("div", { class: "kart" }, el("h2", { class: "kart-baslik" }, "Sadece LLM'in cevabı"),
@@ -650,9 +679,9 @@ function kiyasProgrami(k) {
       }, GORUNUM_ADLARI[t] + (cakisan[t].size ? ` ⚠ ${cakisan[t].size}` : ""))))),
     ihlal ? el("details", { class: "ihlal-kutusu", open: true },
       el("summary", {}, `${ihlal} temel kural ihlali`),
-      el("ul", { class: "ihlaller" }, k.temel_ihlaller.slice(0, 15).map((m) => el("li", {}, m)),
+      el("ul", { class: "ihlaller" }, k.temel_ihlaller.slice(0, 15).map((m) => el("li", {}, ihlalMetni(m))),
         ihlal > 15 ? el("li", { class: "ikincil-metin" }, `… ve ${ihlal - 15} ihlal daha`) : null)) : null,
     programPanosu(k.atamalar, tur, (id) => { D.kiyasSecili = D.kiyasSecili === id ? null : id; kiyasSekmesi(); }, D.kiyasSecili),
-    el("p", { class: "ikincil-metin kucuk" }, "⚠ işaretli satırlarda aynı saate birden çok ders konmuş. Satır adına tıklayınca haftalık tablosu açılır."),
+    el("p", { class: "ikincil-metin kucuk" }, `⚠ işaretli satırlarda aynı saate birden çok ders konmuş. Satır adına tıklayınca haftalık tablosu açılır. ${panoKisaltmalari(tur)}`),
     secili ? haftalikTablo(k.atamalar, tur, secili) : null);
 }

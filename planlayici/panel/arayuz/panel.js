@@ -455,7 +455,7 @@ function llmGoster(llm) {
         "Kayıt istemlerin eski bir sürümüyle yapılmış; bazı akışlar kayıtta olmayabilir. Canlı modelle yeniden kaydedin: python -m planlayici.llm.kayit --kaydet"),
       el("p", { class: "ikincil-metin kucuk" },
         "Kayıtta GS1–GS5, S1–S8, ES1–ES6 senaryoları ve örnek istekler var. Kayıtta olmayan bir istek hata verir; "
-        + "canlı model için paneli --kayittan olmadan açın."),
+        + "canlı model için paneli ", el("code", { class: "tek-parca" }, "--kayittan"), " olmadan açın."),
     );
     $("#isit-dugme").disabled = true;
     $("#bosalt-dugme").hidden = true;
@@ -940,7 +940,7 @@ function durumBandi() {
       return grup.length ? [grup.filter((x) => x.saglandi).length, grup.length] : null;
     };
     const [z, t] = [say(true), say(false)];
-    parcalar.push(el("h2", { class: "baslik" }, el("span", { class: "simge", "aria-hidden": "true" }, "✓"), "Program hazır"));
+    parcalar.push(el("h2", { class: "baslik" }, "Program hazır"));
     parcalar.push(c.gecerli ? olcu(String(c.atamalar.length), "ders saati, çakışma yok", { baslik: "Çakışma, kapasite ve ders saati kuralları; çözücüden bağımsız denetleyici sayar" })
       : olcu("Kural ihlali var", "", { sinif: "kotu" }));
     if (z) parcalar.push(olcu(`${z[0]}/${z[1]}`, "zorunlu koşul"));
@@ -954,14 +954,14 @@ function durumBandi() {
     }
   } else {
     const adlar_ = c.celisen_kosullar.map((j) => kosulAdi(D.gonderilen[j]));
-    parcalar.push(el("h2", { class: "baslik" }, el("span", { class: "simge", "aria-hidden": "true" }, "✕"),
+    parcalar.push(el("h2", { class: "baslik" },
       c.durum !== "cozumsuz" ? "Süre sınırında program bulunamadı"
         : c.temel_kurallar_cozumsuz ? "Bu bölüm verisiyle program kurulamıyor" : "Bu istekler birlikte olmuyor"));
-    if (adlar_.length) parcalar.push(olcu(adlar_.join(" ve "), adlar_.length > 1 ? "çelişiyor" : "tek başına sığmıyor", { sinif: "kotu" }));
+    if (adlar_.length) parcalar.push(olcu(`İstek ${adlar_.join(" ve ")}`, adlar_.length > 1 ? "çelişiyor" : "tek başına sığmıyor", { sinif: "kotu" }));
   }
   if (D.altin && !D.duzenlendi) {
     const dogru = D.kosullar.filter((k) => k.etikette).length;
-    parcalar.push(olcu(D.altin.tam_eslesme ? "Etiketle aynı" : D.altin.ayni_anlam ? "Etiketle aynı anlamda" : `${dogru}/${D.altin.altin_sayisi}`, D.altin.tam_eslesme || D.altin.ayni_anlam ? `(${D.altin.senaryo})` : `koşul ${D.altin.senaryo} etiketiyle aynı`,
+    parcalar.push(olcu(D.altin.tam_eslesme ? "Etiketle aynı" : D.altin.ayni_anlam ? "Etiketle aynı anlamda" : `${dogru}/${D.altin.altin_sayisi}`, D.altin.tam_eslesme || D.altin.ayni_anlam ? "" : "koşul etiketle aynı",
       { baslik: `İstekler ${D.altin.senaryo} senaryosununkiyle aynı; LLM'in çıkardığı koşullar elle etiketlenmiş olanlarla karşılaştırıldı.` }));
   }
   if (!D.cozumGuncel) {
@@ -1102,7 +1102,7 @@ const ONERI_ROZETI = {
 function oneriSatiri(d) {
   const [sinif, yazi] = ONERI_ROZETI[d.durum] || ONERI_ROZETI.denenmedi;
   const i = d.kosul != null ? D.gonderilen[d.kosul] : undefined;
-  const hedef = i !== undefined ? kosulAdi(i) : "";
+  const hedef = i !== undefined ? `İstek ${kosulAdi(i)}` : "";
   const ayrinti = [];
   if (d.eylem === "degistir" && d.yeni_kosul) ayrinti.push(`${hedef} şöyle olur: ${d.yeni_kosul.aciklama}`);
   else if (d.eylem === "kapat" && hedef) ayrinti.push(`${hedef} kapatılır.`);
@@ -1245,7 +1245,7 @@ function formuCiz() {
     } else {
       const uygun = new Set(ders.uygun_derslikler);
       if (!uygun.has(f.derslik_id)) f.derslik_id = ders.uygun_derslikler[0] || b.derslikler[0].id;
-      alanlar.push(secimAlani("Derslik", b.derslikler.map((r) => [r.id, `${r.ad} (${r.kapasite} kişi, ${r.tur})${uygun.has(r.id) ? "" : " · uygun değil"}`, !uygun.has(r.id)]),
+      alanlar.push(secimAlani("Derslik", b.derslikler.map((r) => [r.id, `${r.ad} (${r.kapasite} kişi, ${r.tur})${uygun.has(r.id) ? "" : ", uygun değil"}`, !uygun.has(r.id)]),
         f.derslik_id, (v) => { f.derslik_id = v; onizle(); }));
     }
   }
@@ -1316,7 +1316,7 @@ function onizle() {
     try {
       const sonuc = await api("/api/kosul", { bolum: D.bolumNo, kosul: k });
       doldur(kutu, el("span", { class: "rozet iyi" }, "önizleme"), " ", sonuc.aciklama,
-        ` · ${k.zorunlu ? "zorunlu" : `tercih, ağırlık ${k.agirlik}`}`);
+        `, ${k.zorunlu ? "zorunlu" : `tercih, ağırlık ${k.agirlik}`}`);
     } catch (e) {
       doldur(kutu, el("span", { class: "rozet kotu" }, "geçersiz"), " ", e.message);
     }
@@ -1390,7 +1390,7 @@ function veriGoster() {
   if (!b) return;
   $("#veri-baslik").textContent = b.ad;
   const dilim = b.gunler.length * b.saatler.length;
-  $("#veri-ozet").textContent = `${b.dersler.length} ders, toplam ${b.toplam_saat} ders saati · ${b.hocalar.length} hoca · ${b.derslikler.length} derslik · ${b.gruplar.length} sınıf. Hafta ${b.gunler.length} gün × ${b.saatler.length} saat = ${dilim} dilim. İsteklerde hocaları adıyla, dersleri adıyla ya da koduyla yazabilirsiniz.`;
+  $("#veri-ozet").textContent = `${b.dersler.length} ders, toplam ${b.toplam_saat} ders saati, ${b.hocalar.length} hoca, ${b.derslikler.length} derslik, ${b.gruplar.length} sınıf. Hafta ${b.gunler.length} gün × ${b.saatler.length} saat = ${dilim} dilim. İsteklerde hocaları adıyla, dersleri adıyla ya da koduyla yazabilirsiniz.`;
   const hoca = new Map(b.hocalar.map((h) => [h.id, h.ad]));
   const grup = new Map(b.gruplar.map((g) => [g.id, g.ad]));
   const derslik = new Map(b.derslikler.map((r) => [r.id, r.ad]));

@@ -100,15 +100,12 @@ function ozetiCiz() {
   const d = DENEY.ozet;
   if (!d || !d.dosya_sayisi) return;
   const p = d.programlar;
-  const kpi = (baslik, s, iyiMi, alt) => el("div", { class: "kpi" },
-    el("div", { class: "etiket" },
-      el("span", { class: `durum-ikon ${iyiMi ? "iyi" : "kotu"}`, "aria-hidden": "true" }, iyiMi ? "✓" : "✕"), baslik),
-    el("div", { class: "deger" }, String(s.gecerli), el("small", {}, ` / ${s.program} program geçerli`)),
-    el("div", { class: "alt" }, alt));
-  const kpiler = el("div", { class: "kpi-satiri" },
-    kpi("Zincir (bizim yöntem)", p.zincir, p.zincir.gecerli === p.zincir.program, `${p.zincir.kosu} koşu · ${p.zincir.senaryo} senaryo denemesi`),
-    kpi("Sadece LLM", p.sadece_llm, p.sadece_llm.program > 0 && p.sadece_llm.gecerli === p.sadece_llm.program, `${p.sadece_llm.kosu} koşu · ${p.sadece_llm.senaryo} senaryo denemesi`),
-    kpi("Altın koşullar (LLM'siz üst sınır)", p.altin, p.altin.gecerli === p.altin.program, `${p.altin.kosu} koşu · ${p.altin.senaryo} senaryo denemesi`));
+  const yontem = (ad, s) => el("tr", {}, el("th", { scope: "row" }, ad),
+    el("td", { class: "gecerli" }, el("b", {}, String(s.gecerli)), ` / ${s.program}`),
+    el("td", { class: "sayi" }, String(s.kosu)), el("td", { class: "sayi" }, String(s.senaryo)));
+  const gecerliler = el("div", { class: "kart" }, el("table", { class: "tablo gecerli-tablosu" },
+    el("thead", {}, el("tr", {}, el("th", {}, "Yöntem"), el("th", {}, "Geçerli program"), el("th", { class: "sayi" }, "Koşu"), el("th", { class: "sayi" }, "Senaryo denemesi"))),
+    el("tbody", {}, yontem("Zincir (bizim yöntem)", p.zincir), yontem("Sadece LLM", p.sadece_llm), yontem("Altın koşullar (LLM'siz üst sınır)", p.altin))));
   const aciklama = el("p", { class: "ikincil-metin kucuk aciklama" },
     "Program veren senaryo denemelerinde temel kurallara (çakışma, kapasite, ders saati) uyan program sayısı. Çözülemez senaryolarda doğru davranış program vermemektir; bu yüzden toplamlar senaryo sayısından az. Ölçümler iki kurgusal bölümde yapıldı; Gazi Bilgisayar Mühendisliği'nde ölçüm yapılmadı.");
 
@@ -147,7 +144,7 @@ function ozetiCiz() {
     }))),
     true)));
 
-  doldur($("#deney-ozet"), kpiler, aciklama, metreler, tablolar,
+  doldur($("#deney-ozet"), gecerliler, aciklama, metreler, tablolar,
     el("p", { class: "ikincil-metin kucuk aciklama" },
       `${d.dosya_sayisi} sonuç dosyası okundu (${d.klasor}). Sayılar `,
       el("code", {}, `python -m planlayici.degerlendirme.rapor --etiket ${d.etiket || "…"} --model-kiyasi`),

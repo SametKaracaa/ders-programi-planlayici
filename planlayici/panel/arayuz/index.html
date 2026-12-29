@@ -220,17 +220,15 @@
     <div class="iki-sutun">
       <div class="kart metin">
         <h2>Zincir: dili LLM, programı çözücü</h2>
-        <div class="akis" aria-label="Zincirin adımları">
-          <div class="akis-adim"><b>İstekler</b><span>Türkçe, serbest metin</span></div>
-          <div class="akis-ok" aria-hidden="true">→</div>
-          <div class="akis-adim llm"><b>Ayrıştırıcı</b><span>LLM isteği JSON koşullara çevirir</span></div>
-          <div class="akis-ok" aria-hidden="true">→</div>
-          <div class="akis-adim llm"><b>Doğrulayıcı</b><span>şema, kimlikler, isteğe bağlı LLM öz-kontrolü; en çok 3 deneme</span></div>
-          <div class="akis-ok" aria-hidden="true">→</div>
-          <div class="akis-adim cozucu"><b>Çözücü</b><span>OR-Tools CP-SAT: temel kurallar kesin, tercihler ceza</span></div>
-          <div class="akis-ok" aria-hidden="true">→</div>
-          <div class="akis-adim"><b>Program</b><span>ya da çözüm yoksa en küçük çelişki kümesi + uzlaştırıcının açıklaması</span></div>
-        </div>
+        <table class="tablo zincir">
+          <thead><tr><th>Adım</th><th>Kim yapar</th><th>Ne yapar</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ayrıştırıcı</th><td>dil modeli</td><td>Türkçe isteği JSON koşullara çevirir</td></tr>
+            <tr><th scope="row">Doğrulayıcı</th><td>kod, istenirse dil modeli</td><td>şemayı ve kimlikleri denetler, hatalıysa ayrıştırıcıya geri yollar; en çok 3 deneme</td></tr>
+            <tr><th scope="row">Çözücü</th><td>OR-Tools CP-SAT</td><td>programı kurar; temel kurallar kesindir, tercihler ceza puanıyla gözetilir</td></tr>
+            <tr><th scope="row">Uzlaştırıcı</th><td>dil modeli</td><td>çözüm yoksa çelişen koşulları açıklar, öneri yazar; önerileri çözücü dener</td></tr>
+          </tbody>
+        </table>
         <p>LLM yalnızca dili anlamakla görevli. Programı kuran çözücü çakışmayı, kapasiteyi ve ders saatlerini <b>garanti eder</b>. LLM bir isteği yanlış anlarsa program yine geçerli olur ama o istek yanlış uygulanır; bu yüzden panel çıkarılan her koşulu isteğin altında, Türkçe olarak ve programda sağlanıp sağlanmadığıyla gösterir.</p>
         <h3>Söz denetimi</h3>
         <p>Koşul çözücüye gitmeden, LLM kullanmayan bir denetim onu isteğin sözcükleriyle karşılaştırır: hocanın adı, gün, saat, sayı, “mümkünse” istekte var mı? Adı istekte geçmeyen bir hoca için çıkan koşul kapalı gelir, karar size kalır. Kayıtlı deney cevaplarında denendi: yanlış yorumların 1. bölümde %71'ine, 2. bölümde %92'sine uyarı verdi; doğru yorumların da %3'üne ve %6'sına boşuna uyarı verdi. Uyarı çıkmaması koşulun doğru olduğunu göstermez.</p>

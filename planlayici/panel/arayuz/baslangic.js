@@ -152,12 +152,21 @@ function gecmisBolumu() {
       const saat = `${iki(t.getHours())}:${iki(t.getMinutes())}`;
       const ihlal = x.sonuc.kiyas && x.sonuc.kiyas.atamalar ? x.sonuc.kiyas.temel_ihlaller.length : null;
       const oldu = c.durum === "cozuldu";
+      const [istek, not] = gecmisYazisi(x.sonuc, ihlal);
       return el("li", {}, el("button", { type: "button", onclick: () => gecmistenAc(x), title: `${bolumAdi(bolum(x.sonuc.bolumNo))}, ${x.sonuc.kip}` },
         el("span", { class: "gecmis-zaman" }, t.toDateString() === bugun ? saat : `${iki(t.getDate())}.${iki(t.getMonth() + 1)}`),
         el("span", { class: oldu ? "saglandi" : "saglanmadi", role: "img", "aria-label": oldu ? "program kuruldu" : "çözüm yok" }, oldu ? "✓" : "✕"),
-        el("span", { class: "gecmis-istek" }, x.sonuc.istekler.join(" ") || x.sonuc.kip,
-          ihlal != null ? el("span", { class: "ikincil-metin" }, ` (kıyasta ${ihlal} ihlal)`) : null)));
+        el("span", { class: "gecmis-istek" }, istek), not ? el("span", { class: "gecmis-not" }, not) : null));
     })));
+}
+
+// Satırın yazısı ve sağındaki kısa not. Aynı isteklerle başlayan çalıştırmalar birbirinden ayrılsın: sonradan istek
+// eklendiyse o istek yazılır
+function gecmisYazisi(s, ihlal) {
+  const n = s.istekler.length;
+  const not = ihlal != null ? `kıyasta ${ihlal} ihlal` : s.cozum.durum === "cozumsuz" ? "çelişki" : n > 1 ? `${n} istek` : null;
+  if (!n) return [s.kip, not];
+  return s.eklenen && n > 1 ? [`Eklenen: ${s.istekler[n - 1]}`, not] : [s.istekler[0], not];
 }
 
 function gecmistenAc(x) {

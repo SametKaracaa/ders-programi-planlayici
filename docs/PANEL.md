@@ -100,7 +100,8 @@ Solda istekler, sağda program. İkisi hep birlikte görünür.
 | Başka bölüm, aynı sistem | ES4: kurgusal Elektrik-Elektronik bölümü | gerekir |
 
 Model kapalıysa senaryolu olanlar etiketli koşullarla çalışır, öbürleri kapalı görünür. Yanda **Son çalıştırmalar** durur (en
-çok 15; yalnızca bu tarayıcıda saklanır): tıklayınca sonuç yeniden hesaplanmadan açılır. Sayfa yenilenirse (F5) yazılan
+çok 15; yalnızca bu tarayıcıda saklanır): tıklayınca sonuç yeniden hesaplanmadan açılır. Kıyası olan satırın sağında
+"kıyasta 10 ihlal" gibi bir not, çözümsüz olanda "çelişki" yazar. Sayfa yenilenirse (F5) yazılan
 istekler, gösterilen sonuç ve süren iş kaldığı yerden gelir.
 
 **İstek yazmak.** Soldaki kutuya bir cümle yazıp Enter'a basın; her istek ayrı satır olur. Yapıştırılan çok satırlı metin
@@ -140,7 +141,9 @@ Altında dört görünüm var.
 
 #### Program
 
-- **Pano**: bütün hafta tek bakışta; renkler sınıfı gösterir, kutuda dersin kodu ve dersliği yazar. **Haftalık**: her sınıf,
+- **Pano**: bütün hafta tek bakışta; renkler sınıfı gösterir, kutuda dersin kodu ve dersliği yazar. Dar kutuya sığsın diye
+  uygulama saati kodun sonundaki U ile, adı uzun lab baş harfiyle (S. Lab: Samsung) yazılır; açılımı panonun altındadır.
+  **Haftalık**: her sınıf,
   hoca ya da derslik için ayrı tablo. **Liste**: gün ve saat sırasıyla bütün dersler. Üçü de sınıflara, hocalara ya da
   dersliklere göre gösterilir.
 - **Derse tıklayınca** ayrıntısı ve hızlı koşullar açılır: bu saatte olmasın, o gün olmasın, hocası o gün ders vermesin, hep bu
@@ -180,8 +183,8 @@ ham cevabın tamamı** açılır. Tam metinler panel açık kaldığı sürece v
 #### Kıyas
 
 **Kıyası şimdi çalıştır**: aynı isteklerin programını aynı model çözücüsüz, tek başına yazar. Yan yana sonuç, yerleşen ders
-saati, temel kural ihlali, sağlanan koşul, çağrı sayısı ve süre; altında sadece LLM'in programı ve ihlal listesi. ⚠
-işaretli satırlarda aynı saate birden çok ders konmuştur. Tek bir çalıştırmadır, ölçüm değildir; ölçüm Deneyler'de.
+saati, temel kural ihlali, sağlanan koşul, çağrı sayısı ve süre; altında sadece LLM'in programı ve ihlal listesi
+(hoca, sınıf ve ders adlarıyla). ⚠ işaretli satırlarda aynı saate birden çok ders konmuştur. Tek bir çalıştırmadır, ölçüm değildir; ölçüm Deneyler'de.
 
 ### Dersler ve hocalar
 
