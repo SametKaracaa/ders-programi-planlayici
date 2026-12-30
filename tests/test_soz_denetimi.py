@@ -67,6 +67,33 @@ def test_yanlis_kosul_uyarisi(gazi, istek, kosullar, tur):
     assert tur in {u.tur for u in denetle(istek, kosullar, gazi)}
 
 
+def _yasak_grup(*gruplar: str) -> list:
+    return [k for g in gruplar for k in _yasak(g, "Cuma", hedef_turu="grup")]
+
+
+@pytest.mark.parametrize("istek, kosullar", [
+    ("Murat Hoca öğlene doğru gelsin, cuma günleri gelemiyor", _yasak("H10", "Cuma")),  # Doğru, soyad değil
+    ("Türkçe konuşan Murat Hoca cuma günü gelemiyor", _yasak("H10", "Cuma")),
+    ("Murat Hoca cuma gelemiyor, ayrıca pazartesi de gelemiyor", _yasak("H10", "Pazartesi", "Cuma")),  # "ay-rica"
+    ("Çetin cuma günü gelemiyor", _yasak("H4", "Cuma")),
+    ("Alinin cuma günü dersi olmasın", _yasak("H17", "Cuma")),
+    ("Hüseyin Hoca haftanın son günü gelemiyor", _yasak("H8", "Cuma")),
+    ("2-A1 şubesinin cuma günü dersi olmasın", _yasak_grup("G2A1")),
+    ("3/A1 ve A2 cuma günü boş olsun", _yasak_grup("G3A1", "G3A2")),
+    ("3. sınıf A2 ve 2. sınıf A1 şubelerinin cuma dersi olmasın", _yasak_grup("G3A2", "G2A1")),
+    ("2 ve 3. sınıfların cuma günü dersi olmasın", _yasak_grup("G2A1", "G2A2", "G3A1", "G3A2", "G3A3")),
+])
+def test_dogru_kosula_bosuna_uyari_yok(gazi, istek, kosullar):
+    """Gerçek hoca adları ve şubelerle denenince görülen boşuna uyarılar (30 Aralık 2026)."""
+    assert not denetle(istek, kosullar, gazi)
+
+
+def test_siradan_soyadli_hoca_atlanirsa_yine_uyarir(gazi):
+    uyarilar = denetle("Fuat Türk ve Fecir Duran cuma gelemiyor", _yasak("H16", "Cuma"), gazi)
+    assert [u.tur for u in uyarilar] == ["eksik"] and "Duran" in uyarilar[0].metin
+    assert {u.tur for u in denetle("2-A1 cuma günü boş olsun", _yasak_grup("G2A2"), gazi)} == {"sinif", "eksik"}
+
+
 def test_dogru_etiketlere_uyari_vermez(kurgusal, gazi):
     """Kurallar geliştirme setine bakılarak yazıldı; bu test o seti korur, başarı ölçüsü değildir."""
     for o in GELISTIRME:

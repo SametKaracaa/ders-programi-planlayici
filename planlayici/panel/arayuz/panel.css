@@ -621,6 +621,8 @@ button.serit-dugum:hover { background: var(--yuzey-3); }
 @container (min-width: 5.2rem) and (min-height: 3.7rem) { .pano .ders-adi { display: -webkit-box; } }
 @container (min-width: 4rem) and (min-height: 3.9rem) { .pano .ders-adi { display: -webkit-box; } }
 @container (max-width: 2.2rem) { .pano .ders b { font-size: .88rem; font-stretch: 75%; } .pano .ders .yer { font-size: .72rem; } }
+/* Tek saatlik kutu: kod kırpılmasın */
+@container (max-width: 1.4rem) { .pano .ders b { font-size: .68rem; letter-spacing: -.03em; margin-left: -.14rem; } .pano .ders .yer { font-size: .58rem; letter-spacing: -.03em; margin-left: -.14rem; white-space: normal; overflow-wrap: anywhere; } }
 .pano.hoca .ders b, .pano.derslik .ders b { font-size: .92rem; }
 /* Kodu harfiyle yazılan bölümlerde (BMT101) kod iki saatlik kutuya sığsın */
 .pano .ders.uzun-kod b { font-size: .82rem; font-stretch: 75%; }

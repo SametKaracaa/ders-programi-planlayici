@@ -132,3 +132,12 @@ def test_ilk_program_duzenli_kurulur(gazi):
     assert olcu["grup_boslugu"] <= 10  # bu aşamadan önce 33'tü; tam değer işletim sistemine göre değişebilir
     assert all(kosul_saglaniyor_mu(k, gazi, cozum.program) for k in kosullar)
     assert not denetle(gazi, cozum.program, kosullar).temel_ihlaller
+
+
+def test_blogunu_bozan_tek_istek_programi_dagitmaz(gazi):
+    """3 saatlik dersi olan hocaya "günde en fazla 2 saat": yalnız o ders bölünür, sınıfların günü toplu kalır."""
+    kosullar = kosullari_ayristir([{"tip": "gunluk_max_saat", "hedef_turu": "hoca", "hedef_id": "H14", "max_saat": 2}])
+    cozum = coz(gazi, kosullar, kalite=True, zorunlu_ipucu=True)
+    assert kosul_saglaniyor_mu(kosullar[0], gazi, cozum.program)
+    assert not denetle(gazi, cozum.program, kosullar).temel_ihlaller
+    assert program_kalitesi(gazi, cozum.program)["grup_boslugu"] <= 10  # düzeltmeden önce 30'du

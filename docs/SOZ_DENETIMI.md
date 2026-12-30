@@ -22,8 +22,8 @@ geçmiyorsa (**ağır** uyarı) koşul **kapalı** gelir; **Yine de uygula** ile
 ## Ölçüm
 
 **Sonradan yapıldı.** Yeni LLM çağrısı yok: raporun koşularında (`faz3`, `faz4`) kayıtlı cevaplar yeniden okundu. Kurallar
-yalnızca geliştirme setine bakılarak yazıldı, test setleri kurallar bittikten sonra hesaplandı ve kurallar bir daha
-değişmedi. Doğruluk anlamsal ölçütle belirlendi ([ANA_DENEY.md](ANA_DENEY.md)).
+yalnızca geliştirme setine bakılarak yazıldı, test setleri kurallar bittikten sonra hesaplandı. (Sonraki
+tek değişiklik: [Sınırlar](#sınırlar).) Doğruluk anlamsal ölçütle belirlendi ([ANA_DENEY.md](ANA_DENEY.md)).
 
 | Test seti | Model | Uyarı alan yanlış cevap | Boşuna uyarı alan doğru cevap |
 |---|---|---|---|
@@ -55,5 +55,8 @@ python -m planlayici.degerlendirme.soz_olcumu --etiket faz3,faz4
 - **Uyarı çıkmaması koşulun doğru olduğunu göstermez.** Bölüm 1'de yanlışların %29'u uyarısız geçti.
   Kaçanların çoğu blok ve sınır isteklerinde ("iki saat peş peşe").
 - **Boşuna uyarıların hemen hepsi iki istekten:** "Fizik hocası" gibi hocayı dersiyle anan cümleler.
-- Gerçek bölümde (Gazi BM) ölçülmedi.
+- **Gerçek bölümde (Gazi BM) oran ölçülmedi.** 30 Aralık 2026'da doğru olduğu bilinen koşullarla, hoca, ders, şube ve
+  derslik adları tek tek denendi; boşuna çıkan uyarılar düzeltildi: "öğlene doğru" ve "Türkçe" hoca soyadı sayılıyordu,
+  "ayrıca" sözcüğü tercih sanılıyordu, "2-A1" ve "2 ve 3. sınıflar" tanınmıyordu. Kurallar böylece ölçümden sonra bir kez
+  değişti; yukarıdaki tablo yeni kurallarla yeniden hesaplandı ve aynı çıktı.
 - **Deneylerin zinciri bunu kullanmaz.** Rapordaki bütün sayılar denetim olmadan ölçüldü; denetim yalnızca paneldedir.

@@ -35,6 +35,9 @@ saatleri dolu sayılmıyor, Matematik'le çakışabilir.
 - **Düzenli ilk program.** Yalnızca bu bölümde, çözücü önce her dersi tek derslikte ve sınıfların gününü boşluksuz kuran bir
   program arar (`_duzenli_program`). Laptopta, aynı üç istekle: sınıflardaki toplam boşluk 24 saatten 0'a, en yoğun gün
   8 saatten 7'ye indi. Koşulsuz programda boşluk 15'ten 0'a. Boşluk her istekte 0 olmaz; tek bir istekle 1 saat kaldığı da oldu.
+  Bir dersin alışılmış bloğu koşullarla tutmuyorsa (3 saatlik dersi olan hocaya "günde en fazla 2 saat") yalnızca o ders
+  bölünür. 30 Aralık 2026'ya kadar böyle tek bir istek bütün programı dağıtıyordu: denenen beş hocada boşluk 25–44 saatti,
+  düzeltmeden sonra 0. Bu isteklerde çözüm birkaç saniye uzar.
 - **Söz denetimi.** Bölümde olmayan bir hoca yazılınca model başkasını seçebiliyor; panel bunu yakalayıp koşulu kapalı
   getirir ([SOZ_DENETIMI.md](SOZ_DENETIMI.md)). Bütün bölümlerde çalışır.
 - **`notlar`.** Şube ve uygulama satırlarını anlatan iki cümle, bölüm verisiyle birlikte LLM'e gider.

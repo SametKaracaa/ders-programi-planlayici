@@ -32,7 +32,7 @@ from typing import Literal
 from ortools.sat.python import cp_model
 from pydantic import BaseModel
 
-from planlayici.alan import GUNLER, SAATLER, Atama, Bolum, Program
+from planlayici.alan import GUNLER, SAATLER, Atama, Bolum, Ders, Program
 from planlayici.kosullar import (
     AyniGunOlmasin,
     BosGun,
@@ -222,8 +222,10 @@ def _kur(bolum: Bolum, kosullar: list[Kosul], dahil: list[int]) -> _Kurulum:
     return k
 
 
-def _kalite_cezasi(k: _Kurulum, bolum: Bolum) -> tuple[cp_model.LinearExprT, int]:
-    """Program kalitesi cezasi (amac ifadesi) ve alabilecegi en buyuk deger.
+def _kalite_cezasi(
+    k: _Kurulum, bolum: Bolum, dersler: list[Ders] | None = None
+) -> tuple[cp_model.LinearExprT, int]:
+    """Program kalitesi cezasi (amac ifadesi) ve alabilecegi en buyuk deger; `dersler` verilirse yalniz onlar icin.
 
     Yardimci degiskenler yalnizca alttan sinirlanir: amac degeri gercek cezanin ust siniridir,
     en iyi cozumde ona esittir. Iki yonden sinirlanan (kesin) bicim aramada belirgin kotu sonuc
@@ -234,7 +236,7 @@ def _kalite_cezasi(k: _Kurulum, bolum: Bolum) -> tuple[cp_model.LinearExprT, int
     gunler = range(len(GUNLER))
     terimler: list = []
     ust = 0
-    for d in bolum.dersler:
+    for d in bolum.dersler if dersler is None else dersler:
         odalar = [r.id for r in bolum.uygun_derslikler(d)]
         if len(odalar) > 1:  # derslik degisimi: kullanilan derslik sayisi - 1
             kullanilan = []
@@ -431,6 +433,29 @@ def _duzen_cezasi(k: _Kurulum, bolum: Bolum) -> cp_model.LinearExprT:
     return sum(terimler)
 
 
+def _duzen_hesapla(program: Program, bolum: Bolum) -> int:
+    """Programın düzen cezası (bkz. _duzen_cezasi), programın kendisinden."""
+    gruplar = {d.id: d.grup_id for d in bolum.dersler}
+    gunluk: dict[tuple[str, str], set[int]] = {}
+    for a in program.atamalar:
+        gunluk.setdefault((gruplar[a.ders_id], a.gun), set()).add(a.saat)
+    return sum(max(s) - min(s) + 1 - len(s) + max(0, len(s) - RAHAT_GUN) for s in gunluk.values())
+
+
+def _tutan_bloklar(k: _Kurulum, bolum: Bolum, adaylar: list[Ders], tohum: int, num_workers: int) -> list[Ders]:
+    """Alışılmış bloğunda birlikte işlenebilen en çok ders. Bulunamazsa boş liste."""
+    tutar = {d.id: k.model.new_bool_var(f"tutar_{d.id}") for d in adaylar}
+    for d in adaylar:
+        _kosul_ekle(k, bolum, DersBlok(ders_id=d.id, blok_uzunlugu=bolum.tipik_blok[d.haftalik_saat]), tutar[d.id])
+    k.model.maximize(sum(tutar.values()))
+    solver = cp_model.CpSolver()
+    _parametreler(solver, 4 * DUZEN_SINIRI, tohum, num_workers)
+    solver.parameters.max_deterministic_time = DUZEN_SINIRI
+    if solver.solve(k.model) not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return []
+    return [d for d in adaylar if solver.value(tutar[d.id])]
+
+
 def _duzenli_program(
     bolum: Bolum,
     kosullar: list[Kosul],
@@ -443,22 +468,29 @@ def _duzenli_program(
     imkansizlar: list[int] = (),
     eski: set | None = None,
     degisim_puani: int = 0,
-) -> tuple[_Kurulum, cp_model.CpSolver] | None:
+) -> tuple[_Kurulum, cp_model.CpSolver, bool] | None:
     """Alışılmış bloklu, her dersi tek derslikte ve sınıfların günü toplu bir program.
 
     Yalnızca `tipik_blok`'u olan bölümde çalışır. Büyük bölümde kalite amacı tek başına saatleri zor
     topluyor (docs/GAZI_BOLUMU.md); burada blok ve tek derslik kesin kısıttır, amaç _duzen_cezasi'dır.
     Zorunlular, tercih cezası ve önceki programa yakınlık aynı kalır. Kullanıcının blok koşulu olan derse
-    dokunulmaz. Tek derslik tutmazsa yalnızca bloklarla denenir; o da olmazsa None.
+    dokunulmaz. Tek derslik tutmazsa yalnızca bloklarla denenir. O da olmazsa bloğuna sığmayan dersler ayrılır
+    (ör. "günde en fazla 2 saat" denen hocanın 3 saatlik dersi) ve kalanlarla yeniden denenir: bir dersin sığmaması
+    bütün bölümün programını dağıtmasın. Hiçbiri olmazsa None. Dönen üçüncü değer: ayrılan ders var mı?
     """
     if not bolum.tipik_blok:
         return None
     kosullu = {kosul.ders_id for kosul in kosullar if isinstance(kosul, DersBlok)}
-    for tek_derslik in (True, False):
-        k = _sabitlenmis_kurulum(bolum, kosullar, zorunlular, tercihler, tercih_cezasi, imkansizlar)[0]
+    adaylar = [d for d in bolum.dersler if d.haftalik_saat in bolum.tipik_blok and d.id not in kosullu]
+
+    def kur() -> _Kurulum:
+        return _sabitlenmis_kurulum(bolum, kosullar, zorunlular, tercihler, tercih_cezasi, imkansizlar)[0]
+
+    def dene(bloklu: list[Ders], tek_derslik: bool) -> tuple[_Kurulum, cp_model.CpSolver, bool] | None:
+        k = kur()
         m = k.model
         for d in bolum.dersler:
-            if d.haftalik_saat in bolum.tipik_blok and d.id not in kosullu:
+            if d in bloklu:
                 blok = DersBlok(ders_id=d.id, blok_uzunlugu=bolum.tipik_blok[d.haftalik_saat])
                 _kosul_ekle(k, bolum, blok, m.new_constant(1))
             if tek_derslik:
@@ -469,6 +501,9 @@ def _duzenli_program(
                         for s in SAATLER:
                             m.add_implication(k.x[(d.id, g, s, r)], o)
         amac = _duzen_cezasi(k, bolum)
+        serbest = [d for d in adaylar if d not in bloklu]
+        if serbest:  # bloğuna sığmayan ders de olabildiğince toplu kalsın
+            amac += 2 * _kalite_cezasi(k, bolum, serbest)[0]
         if eski is not None:
             puan, saat, saat_ust = _degisim_ifadeleri(k, bolum, eski)
             m.add(puan <= degisim_puani)
@@ -479,9 +514,17 @@ def _duzenli_program(
         solver = cp_model.CpSolver()
         _parametreler(solver, 4 * DUZEN_SINIRI, tohum, num_workers)
         solver.parameters.max_deterministic_time = DUZEN_SINIRI
-        if solver.solve(m) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            return k, solver
-    return None
+        return (k, solver, bool(serbest)) if solver.solve(m) in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None
+
+    if (sonuc := dene(adaylar, True) or dene(adaylar, False)) is not None:
+        return sonuc
+    k = kur()
+    if eski is not None:
+        k.model.add(_degisim_ifadeleri(k, bolum, eski)[0] <= degisim_puani)
+    tutan = _tutan_bloklar(k, bolum, adaylar, tohum, num_workers)
+    if not tutan or len(tutan) == len(adaylar):
+        return None
+    return dene(tutan, True) or dene(tutan, False)
 
 
 def _kaliteyi_iyilestir(
@@ -739,7 +782,7 @@ def coz(
                 imkansizlar, eski, degisim_puani,
             )
             if duzenli is not None:
-                k2, solver2 = duzenli
+                k2, solver2, ayrilan_var = duzenli
                 aday = _program(k2, solver2)
                 if _kalite_hesapla(aday, bolum) <= kalite_cezasi:
                     program, kalite_cezasi = aday, _kalite_hesapla(aday, bolum)
@@ -748,8 +791,9 @@ def coz(
                     ilk = _degerler(k2, solver2)
                 else:
                     duzenli = None
-            # Düzenli programın kalite cezası 0 ise azaltılacak bir şey kalmamıştır
-            iyi = None if duzenli is not None and kalite_cezasi == 0 else _kaliteyi_iyilestir(
+            # Düzenli programın kalite cezası 0 ise azaltılacak bir şey kalmamıştır; bloğuna sığmayan ders ayrıldıysa
+            # onun kalite cezası düzenli programın amacında zaten azaltılmıştır
+            iyi = None if duzenli is not None and (kalite_cezasi == 0 or ayrilan_var) else _kaliteyi_iyilestir(
                 bolum, kosullar, zorunlular, tercihler, ilk, ceza, kalite_siniri_sn, tohum, num_workers,
                 imkansizlar, eski, degisim_puani,
             )
@@ -763,7 +807,9 @@ def coz(
                 saat, saat2 = (_degisim_say(eski, _dilimler(p))[2:] if eski else () for p in (program, program2))
                 # Amac gercek cezanin ust siniri oldugu icin yeni program gercekte daha kotu
                 # olabilir; o zaman ilk program kalir.
-                if (ceza2, kalite2, *saat2) <= (ceza, kalite_cezasi, *saat):
+                # Büyük bölümde kalite cezasındaki küçük bir kazanç için sınıfların günü dağıtılmaz.
+                bozar = bool(bolum.tipik_blok) and _duzen_hesapla(program2, bolum) > _duzen_hesapla(program, bolum)
+                if (ceza2, kalite2, *saat2) <= (ceza, kalite_cezasi, *saat) and not bozar:
                     program, saglanmayan, ceza, kalite_cezasi = program2, saglanmayan2, ceza2, kalite2
         saati = dersligi = tasinan = derslik_saati = None
         if onceki is not None:

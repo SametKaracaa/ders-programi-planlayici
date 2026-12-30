@@ -20,7 +20,7 @@ rapordaki sayılar denetim olmadan ölçüldü.
 from __future__ import annotations
 
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from difflib import SequenceMatcher
 
 from planlayici.alan import GUNLER, SAATLER, Bolum
@@ -30,6 +30,9 @@ from planlayici.kosullar import Kosul
 
 _ASCII = str.maketrans("ıİIşŞğĞüÜöÖçÇâÂîÎûÛ", "iiissgguuooccaaiiuu")
 _UNVAN = {"prof", "doc", "dr", "ogr", "uyesi", "gor", "ars"}
+_KISA_AD_EKI = {"nin", "nun", "ye", "ya", "yi", "den", "dan"}
+# Günlük dilde de geçen soyadlar: "öğlene doğru", "Türkçe", "ders alacak" hoca adı sayılmasın
+_SIRADAN = {"dogru", "duran", "turk", "cetin", "atacak", "ari"}
 
 
 def sade(metin: str) -> str:
@@ -50,11 +53,33 @@ def _ad_mi(sozcuk: str, ad: str) -> bool:
     """Sözcük bu ad mı? Kesmesiz yazılmış ek ("Muratın") ve küçük yazım hatası kabul edilir."""
     if sozcuk == ad:
         return True
-    if len(ad) < 4:
-        return False  # "Ali", "Arı": başka sözcüklerin başı olabilir
+    if len(ad) < 4:  # "Ali", "Arı": başka sözcüklerin başı olabilir; yalnızca adlara gelen ekler kabul edilir
+        return sozcuk.startswith(ad) and sozcuk[len(ad):] in _KISA_AD_EKI
     if sozcuk.startswith(ad) and len(sozcuk) - len(ad) <= 4:
         return True
     return len(sozcuk) >= 5 and SequenceMatcher(None, sozcuk, ad).ratio() >= 0.83
+
+
+def _adi_gecenler(istek: str, bolum: Bolum) -> tuple[list[str], list[str]]:
+    """Adı geçen hocalar ve bunlardan yalnızca günlük dilde de kullanılan bir sözcükle eşleşenler.
+
+    Soyadı _SIRADAN olan hoca, o sözcüğün yanında "Hoca", bir unvan ya da öbür adı varsa kesin geçmiştir.
+    """
+    sozcukler, kesin, belirsiz = _sozcukler(istek), [], []
+    for h in bolum.hocalar:
+        parcalar = _ad_parcalari(h.ad)
+        yerler = [(i, p) for i, s in enumerate(sozcukler) for p in parcalar if _ad_mi(s, p)]
+        if not yerler:
+            continue
+
+        def saglam(i: int, p: str) -> bool:
+            yan = sozcukler[max(0, i - 1) : i] + sozcukler[i + 1 : i + 2]
+            return p not in _SIRADAN or any(
+                y in _UNVAN or _HITAP.match(y) or any(_ad_mi(y, q) for q in parcalar if q != p) for y in yan
+            )
+
+        (kesin if any(saglam(i, p) for i, p in yerler) else belirsiz).append(h.id)
+    return kesin, belirsiz
 
 
 # --- İstekte ne geçiyor? ----------------------------------------------------------------------------
@@ -74,7 +99,7 @@ _SAYILAR = {
 _SIRA = {"birinci": 1, "ikinci": 2, "ucuncu": 3, "dorduncu": 4}
 _YUMUSAK = re.compile(
     r"mumkun|tercih|iyi olur|sart degil|zorunlu degil|olsa (guzel|iyi)|olursa(?! olsun)|kalirsa|yapilirsa|olabilirse|"
-    r"\w+(abil|ebil)irse|fena olmaz|istiyor|ister|rica|ideal|sicak bak"
+    r"\w+(abil|ebil)irse|fena olmaz|istiyor|ister|\brica|ideal|sicak bak"
 )
 # Günlerin tümleyenini söyleyen sözler: "yalnızca salı", "cuma dışında"
 _TUMLEYEN = re.compile(r"sadece|yalniz|disinda|haric|tek\b|gelebil|uygun|musait|kalan gun")
@@ -95,7 +120,10 @@ _OLUMLU = re.compile(
 
 @dataclass
 class Taninan:
-    """İstekte adı geçenler. `bilinmeyen_hocalar`: "Hoca" diye anılıp bölümde bulunmayanlar."""
+    """İstekte adı geçenler. `bilinmeyen_hocalar`: "Hoca" diye anılıp bölümde bulunmayanlar.
+
+    `belirsiz_hocalar`: yalnızca günlük dilde de geçen soyadıyla eşleşenler ("öğlene doğru" ↔ Doğru).
+    """
 
     hocalar: list[str]
     dersler: list[str]
@@ -104,10 +132,15 @@ class Taninan:
     gunler: list[str]
     bilinmeyen_hocalar: list[str]
     oneriler: dict[str, list[str]]  # bilinmeyen ad → bölümden yakın adlar
+    belirsiz_hocalar: list[str] = field(default_factory=list)
 
 
 def _gunler(sozcukler: list[str]) -> list[str]:
-    bulunan = set()
+    bulunan, metin = set(), " ".join(sozcukler)
+    if re.search(r"\bhafta basi|\bhaftanin (basi|ilk gun)", metin):
+        bulunan.add(GUNLER[0])
+    if re.search(r"\bhaftanin son gun", metin):
+        bulunan.add(GUNLER[-1])
     for s in sozcukler:
         for kok, gun in _GUN_KOKU.items():
             if s.startswith(kok) and not s.startswith(("cumartesi", "salih")):
@@ -175,6 +208,7 @@ def _istekteki_siniflar(metin: str, sozcukler: list[str], en_buyuk: int | None) 
     if not any(s.startswith(("sinif", "sube", "grup")) for s in sozcukler):
         return set()
     siniflar = {int(x) for x in re.findall(r"\b([1-9])\s*(?:\.|inci|nci|uncu|unci|ncu|'?s?inif)", metin)}
+    siniflar |= {int(x) for x in re.findall(r"\b([1-9])\s*\.?\s*(?:ve|ile|,)\s*[1-9]\s*\.?\s*sinif", metin)}  # "2 ve 3. sınıflar"
     siniflar |= {no for s, no in _SIRA.items() if any(x.startswith(s) for x in sozcukler)}
     if en_buyuk and "son sinif" in metin:
         siniflar.add(en_buyuk)
@@ -186,12 +220,23 @@ def _sube(ad: str) -> str | None:
     return m[1] if m else None
 
 
+def _sinif_sube_ciftleri(metin: str) -> set[tuple[int, str]]:
+    """Şubesiyle anılan sınıflar: "2-A1", "2A1 ve A2", "3. sınıf A2 ve 2. sınıf A1" → {(sınıf, şube)}"""
+    ciftler, no = set(), None
+    for m in re.finditer(r"\b([1-9])(?=\s*[-/.]?\s*(?:sinif|[a-z]\d\b))|(?<![a-z])([a-z]\d)\b", metin):
+        if m[1]:
+            no = int(m[1])
+        elif no is not None:
+            ciftler.add((no, m[2]))
+    return ciftler
+
+
 def tani(istek: str, bolum: Bolum) -> Taninan:
     """İstekte bölümün hangi hocaları, dersleri, sınıfları, derslikleri ve günleri geçiyor?"""
     metin, sozcukler = sade(istek), _sozcukler(istek)
     parcalar = {h.id: _ad_parcalari(h.ad) for h in bolum.hocalar}
     hepsi = {p for liste in parcalar.values() for p in liste}
-    hocalar = [i for i, liste in parcalar.items() if any(_ad_mi(s, p) for s in sozcukler for p in liste)]
+    hocalar, belirsiz = _adi_gecenler(istek, bolum)
 
     bilinmeyen, oneriler = [], {}
     asil = re.findall(r"\w+", istek)
@@ -216,9 +261,14 @@ def tani(istek: str, bolum: Bolum) -> Taninan:
 
     siniflar = {g.id: _sinif_no(g.ad) for g in bolum.gruplar}
     istenen = _istekteki_siniflar(metin, sozcukler, max((n for n in siniflar.values() if n), default=None))
-    subeler = {s for g in bolum.gruplar if (s := _sube(g.ad)) and s in sozcukler}
+    ciftler = _sinif_sube_ciftleri(metin)
+    subeli = {n for n, _ in ciftler}
+    # Hangi sınıfın olduğu yazılmayan şubeler: "A2 şubesi, 3. sınıf"
+    subeler = {s for g in bolum.gruplar if (s := _sube(g.ad)) and s in sozcukler} - {s for _, s in ciftler}
     gruplar = [
-        g.id for g in bolum.gruplar if siniflar[g.id] in istenen and (not subeler or _sube(g.ad) in subeler)
+        g.id for g in bolum.gruplar
+        if ((siniflar[g.id], _sube(g.ad)) in ciftler if siniflar[g.id] in subeli
+            else siniflar[g.id] in istenen and (not subeler or _sube(g.ad) in subeler))
     ]
     return Taninan(
         hocalar=hocalar,
@@ -228,6 +278,7 @@ def tani(istek: str, bolum: Bolum) -> Taninan:
         gunler=_gunler(sozcukler),
         bilinmeyen_hocalar=bilinmeyen,
         oneriler=oneriler,
+        belirsiz_hocalar=belirsiz,
     )
 
 
@@ -337,7 +388,7 @@ def denetle(istek: str, kosullar: list[Kosul], bolum: Bolum) -> list[Uyari]:
     for i, k in enumerate(kosullar):
         if getattr(k, "hedef_turu", None) != "hoca" or k.hedef_id not in hocalar:
             continue
-        if k.hedef_id not in t.hocalar and k.hedef_id not in ders_hocalari:
+        if k.hedef_id not in [*t.hocalar, *t.belirsiz_hocalar] and k.hedef_id not in ders_hocalari:
             neden = (f"“{t.bilinmeyen_hocalar[0]}” adında bir hoca bölümde yok; model {hocalar[k.hedef_id].ad} seçti."
                      if t.bilinmeyen_hocalar else f"İstekte {hocalar[k.hedef_id].ad} adı geçmiyor.")
             uyarilar.append(Uyari("hoca", neden, i, agir=True))
@@ -405,7 +456,7 @@ def denetle(istek: str, kosullar: list[Kosul], bolum: Bolum) -> list[Uyari]:
     for i, k in enumerate(kosullar):
         if getattr(k, "hedef_turu", None) != "grup" or k.hedef_id not in gruplar:
             continue
-        if siniflar[k.hedef_id] not in istenen and k.hedef_id not in ders_gruplari:
+        if siniflar[k.hedef_id] not in istenen and k.hedef_id not in {*ders_gruplari, *t.gruplar}:
             uyarilar.append(Uyari("sinif", f"Koşul {gruplar[k.hedef_id].ad} için, istekte bu sınıf geçmiyor.", i))
     hedef_gruplar = {k.hedef_id for k in kosullar if getattr(k, "hedef_turu", None) == "grup"}
     if hedef_gruplar:

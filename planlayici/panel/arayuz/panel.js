@@ -781,6 +781,7 @@ async function ekleBitti(is) {
   D.altSekme = "sonuc";
   altSekmeAc("sonuc");
   await cozYeniden();
+  listeSonunaKaydir(); // yeni isteğin koşulu ve varsa uyarısı görünsün
   if (D.cozumGuncel) gecmiseEkle({ bolum: g.bolum, istekler: D.istekler, model: g.model, llm_kontrol: g.llm_kontrol });
 }
 

@@ -293,7 +293,7 @@ git pull
 python -m pytest -q
 ```
 
-Bu sürümle `335 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#16; #11 dahil) main'le birleştirilerek
+Bu sürümle `347 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#16; #11 dahil) main'le birleştirilerek
 önceden denendi: çakışma çıkmadı ve testler geçti.
 
 #14 otomatik testleri (CI) ekliyor. O PR'da ve birleşince main'e her gönderimde GitHub Actions

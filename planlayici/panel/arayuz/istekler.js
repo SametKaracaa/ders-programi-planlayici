@@ -48,12 +48,16 @@ function satirEkle(metin) {
   }
   D.satirlar.push(...yeni.map((m) => yeniSatir(m)));
   satirlarDegisti();
-  const kap = $("#istek-kaydirma");
-  kap.scrollTop = kap.scrollHeight;
+  listeSonunaKaydir();
   return true;
 }
 
 const EN_COK_ISTEK = 20;
+
+function listeSonunaKaydir() {
+  const kap = $("#istek-kaydirma");
+  kap.scrollTop = kap.scrollHeight;
+}
 
 function satirSil(uid) {
   D.satirlar = D.satirlar.filter((s) => s.uid !== uid);

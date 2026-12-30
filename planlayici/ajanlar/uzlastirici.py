@@ -258,7 +258,7 @@ class Uzlastirici:
         """LLM çalışmazsa deterministik öneriler (çözücüyle denenmez; panel düğmeleri aynı işi görür)."""
         if celisenler:
             aciklama = (
-                "Şu koşullar birlikte sağlanamıyor: "
+                ("Şu koşullar birlikte sağlanamıyor: " if len(celisenler) > 1 else "Bu koşul tek başına sağlanamıyor: ")
                 + "; ".join(f"'{k.kaynak_metin or k.tip}'" for k in celisenler)
                 + "."
             )
