@@ -3,41 +3,43 @@
 Slaytların içeriği ve demo akışı. Sayılar [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md)'deki tablolardan; o belge değişirse
 burası da güncellenir. **[EKİP]**: kimin hangi bölümü anlatacağı; dersin zorunlu bir slayt şablonu olup olmadığı.
 
-Deste claude.ai'de; bağlantıyı Samet paylaşır. 14 ana ve 3 yedek slayt var, her slaytın konuşma notu destede. 29 Aralık
-2026'da baştan yazıldı: eski deste (17 ana, 6 yedek slayt) kalabalıktı ve projeyi bilmeyen birine anlaşılmıyordu.
+Deste claude.ai'de; bağlantıyı Samet paylaşır. 15 slayt var, her slaytın konuşma notu destede. 29 Aralık 2026'da
+baştan yazıldı: eski deste (17 ana, 6 yedek slayt) kalabalıktı ve projeyi bilmeyen birine anlaşılmıyordu. Aynı gün
+üç yedek slayt ve slaytların altındaki dipnotlar da çıkarıldı (dipnotlardaki sınırlar konuşma notlarında); deste
+"Sorularınızı alalım" ile biter.
 Deste değişirse bu tabloyu da güncelleyin.
 
 Yeni destenin kuralları: her slaytta tek fikir; "Faz 3", "altın koşul", "S7" gibi iç adlar yok; ayrıntı notlarda ve
 raporda. Slaytlarda LLM yerine "dil modeli", zincir yerine "bizim sistem" yazıyor.
 
-**Süre:** konuşma notları demo dışında ~630 kelime, yani ~5 dakika (dakikada 120 kelimeyle hesaplandı, provayla
-ölçülmedi); demo 5 dakika. Eski destenin hedefi ~20 dakikaydı: ders daha uzun bir sunum istiyorsa yedek slaytlar ana akışa
-alınabilir.
+**Süre:** konuşma notları demo dışında ~710 kelime, yani ~6 dakika (dakikada 120 kelimeyle hesaplandı, provayla
+ölçülmedi); demo 5 dakika. Eski destenin hedefi ~20 dakikaydı: ders daha uzun bir sunum istiyorsa slayt eklemek
+gerekir.
 
 ## Slaytlar
 
 | # | Başlık | İçerik | Not |
 |---|---|---|---|
-| 1 | Türkçe isteklerden ders programı | Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol; Yapay Zekaya Giriş, 2026-2027 Güz. Alttaki renkli kutular sistemin bölümümüz için kurduğu program | Danışman satırı yok; ad kesinleşince eklenir [EKİP] |
-| 2 | İstekler düz Türkçe cümleler | Dört örnek istek; "gelemiyor" kesin, "mümkünse" rica | Hocalar ve dersler gerçek, cümleleri biz yazdık: slaytta da yazıyor |
+| 1 | Türkçe isteklerden ders programı | Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol; Yapay Zekaya Giriş, 2026-2027 Güz | Danışman satırı yok; ad kesinleşince eklenir [EKİP] |
+| 2 | İstekler düz Türkçe cümleler | Dört örnek istek; "gelemiyor" kesin, "mümkünse" rica | Hocalar ve dersler gerçek, cümleleri biz yazdık: slaytta yazmıyor, konuşurken söyleyin |
 | 3 | Hepsi tek bir haftaya sığmalı | Bölümümüzün haftalık programı: 117 ders saati, 20 hoca, 12 derslik, 8 şube | Üç örnek istekle panelin kurduğu program. Başka bölümlerin verdiği dersler yok ([GAZI_BOLUMU.md](GAZI_BOLUMU.md)) |
 | 4 | Dil modeli tek başına yazınca dersler çakıştı | Çarşamba 16:30: aynı hoca, aynı derslikte iki şubeye birden ders veriyor; aynı programda 10 kural ihlali | GS2'nin demo kaydındaki sadece LLM programı (gemma4:12b). Canlı kıyasta sayı farklı çıkabilir |
 | 5 | Cümleyi dil modeli anlar. Programı çözücü kurar. | gemma4:12b ve OR-Tools; işbölümü | Projenin ana fikri |
-| 6 | Model her cümleyi bir koşula çeviriyor | İki cümle parçalarına ayrılmış: kim, ne zaman, ne kadar kesin | Koşul türlerinin hepsi 15. slaytta |
+| 6 | Model her cümleyi bir koşula çeviriyor | İki cümle parçalarına ayrılmış: kim, ne zaman, ne kadar kesin | Koşul türlerinin hepsi [KOSUL_SEMASI.md](KOSUL_SEMASI.md)'de |
 | 7 | Üç ajan ve bir çözücü sırayla çalışıyor | Ayrıştırıcı → doğrulayıcı (en çok 3 deneme) → çözücü → uzlaştırıcı | Doğrulayıcının LLM öz-kontrolü isteğe bağlı; demoda kapalı |
-| 8 | Bazen istekler birlikte olmuyor | İsmail Hoca'nın 9 saati, iki gün × 4 saate sığmıyor; en küçük değişiklik: günlük sınır 5 saat | GS3. Çelişkiyi ve değişikliği çözücü buluyor, LLM değil |
-| 9 | Canlı demo | Panelin ekran görüntüsü; aşağıdaki akış | 5 dk |
-| 10 | Sistemi iki kurgusal bölümle ölçtük | 60 test cümlesi (40 + 20), 14 senaryo (8 + 6), 4 dil modeli, 3 tekrar | İstemler yalnızca geliştirme setinde ayarlandı |
-| 11 | Bizim sistemin her programı kurallara uydu | 205 programın 205'i geçerli; sadece LLM'in 141 programının hiçbiri değil | Geçerli program, isteğin doğru anlaşıldığını göstermez: slaytta da yazıyor |
-| 12 | Model cümleyi ne kadar doğru anlıyor? | Tam eşleşme (bölüm 1 / 2): gemma4:12b 0,97 / 0,95; qwen3.5:9b 0,95 / 0,55; 4b 0,90 / 0,90; 2b 0,42 / 0,25 | Öz-kontrol kapalı. 9b'nin düşüşünün çoğu kimlik kırpma (EH7 yerine H7); bu analiz ölçümden sonra yapıldı |
-| 13 | Henüz bilmediklerimiz | Gerçek bölümde ölçüm yok; test cümlelerini hocalar yazmadı (40'ını ekip, 20'sini yapay zekâ aracı); modelin açıklamaları ölçülmedi | Kısa ve açık söylemek güven verir |
-| 14 | Cümleyi dil modeli anlıyor, programı çözücü kuruyor. | Tek cümlelik sonuç; sorular; depo adresi | |
-| 15 (yedek) | Yedi koşul türü | Her tür için bir örnek istek | [KOSUL_SEMASI.md](KOSUL_SEMASI.md) |
-| 16 (yedek) | Bu oranlara ne kadar güvenilir? | Slayt 12'deki oranların Wilson %95 aralıkları | [BELIRSIZLIK.md](BELIRSIZLIK.md). İlk üç model bölüm 1'de ayırt edilemiyor |
-| 17 (yedek) | Yeni istek gelince program dağılmıyor | Baştan kurunca 14 dersin ortalama 13'ü (13,4), eldekini koruyunca 1'i yer değiştiriyor | Bölüm 1, önceki programın yetmediği 17 vaka ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)) |
+| 8 | Dil modelini nerede, nasıl kullandık? | Üç iş: ayrıştırıcı (cümle → koşullar), uzlaştırıcı (çelişen istekler → açıklama ve öneriler), kıyas (dersler, kurallar, istekler → programın tamamı) | Model eğitilmedi, istem ve örnek verildi. Doğrulayıcının öz-kontrolü de modeli kullanabiliyor; demoda kapalı |
+| 9 | Bazen istekler birlikte olmuyor | İsmail Hoca'nın 9 saati, iki gün × 4 saate sığmıyor; en küçük değişiklik: günlük sınır 5 saat | GS3. Çelişkiyi ve değişikliği çözücü buluyor, LLM değil |
+| 10 | Canlı demo | Panelin ekran görüntüsü; aşağıdaki akış | 5 dk |
+| 11 | Sistemi iki kurgusal bölümle ölçtük | 60 test cümlesi (40 + 20), 14 senaryo (8 + 6), 4 dil modeli, 3 tekrar | İstemler yalnızca geliştirme setinde ayarlandı |
+| 12 | Bizim sistemin her programı kurallara uydu | 205 programın 205'i geçerli; sadece LLM'in 141 programının hiçbiri değil | Geçerli program, isteğin doğru anlaşıldığını göstermez: slaytta yazmıyor, konuşurken söyleyin |
+| 13 | Model cümleyi ne kadar doğru anlıyor? | Tam eşleşme (bölüm 1 / 2): gemma4:12b 0,97 / 0,95; qwen3.5:9b 0,95 / 0,55; 4b 0,90 / 0,90; 2b 0,42 / 0,25 | Öz-kontrol kapalı. 9b'nin düşüşünün çoğu kimlik kırpma (EH7 yerine H7); bu analiz ölçümden sonra yapıldı |
+| 14 | Henüz bilmediklerimiz | Gerçek bölümde ölçüm yok; test cümlelerini hocalar yazmadı (40'ını ekip, 20'sini yapay zekâ aracı); modelin açıklamaları ölçülmedi | Kısa ve açık söylemek güven verir |
+| 15 | Cümleyi dil modeli anlıyor, programı çözücü kuruyor. | Tek cümlelik sonuç; sorular; depo adresi | |
 
+Çıkarılan üç yedek slaytın konuları sorulursa: koşul türleri [KOSUL_SEMASI.md](KOSUL_SEMASI.md)'de, güven aralıkları
+[BELIRSIZLIK.md](BELIRSIZLIK.md)'de, yeni istek gelince programın korunması [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)'de.
 Eski destedeki öteki konular (öz-kontrolün bedeli, anlamsal ölçüt, McNemar kıyasları, uzlaşma ölçümü, tekrarlanabilirlik)
-slaytlarda yok; sorulursa raporda.
+da slaytlarda yok; onlar raporda.
 
 ## Demo akışı (5 dk)
 
@@ -58,7 +60,7 @@ Panel bölümümüzün gerçek dersleri ve hocalarıyla açılır ([GAZI_BOLUMU.
 | 2b. Yanlış ad (isteğe bağlı) | "Ahmet Hoca cuma günleri gelemiyor" yazıp ekleyin | Bölümde Ahmet yok; model yine de birini seçiyor (denemede Ayhan Erdem). Söz denetimi koşulu **kapalı** getirip uyarıyor. Sonra isteği silin | ~7 sn |
 | 3. Çelişki | Son çalıştırmalar → ✕ işaretli satır (GS3) ya da 3. adım | Çelişen iki kart, haftalık yük (9 saat), en küçük gevşetmeler; "Günlük sınır 4 yerine 5 saat olsun"da **Uygula**. **LLM'in açıklaması burada yanlış:** 9 saati 5 sayıyor; çelişkiyi ve çözümü çözücü bulduğu için onlar doğru | Uygula ~4 sn |
 | 4. Kıyas | Son çalıştırmalar → "kıyasta … ihlal" (GS2), sonra **Kıyas** görünümü | Zincirin programında ihlal yok; sadece LLM'inkinde var (kayıttaki koşuda 10) | önceden |
-| 5. Sonuçlar (atlanabilir) | **Deneyler** sekmesi | Demodan sonra gelen 10–12. slaytlardaki sayıların kaynağı; bu ölçümler iki kurgusal bölümle yapıldı | anında |
+| 5. Sonuçlar (atlanabilir) | **Deneyler** sekmesi | Demodan sonra gelen 11–13. slaytlardaki sayıların kaynağı; bu ölçümler iki kurgusal bölümle yapıldı | anında |
 
 Süreler 29 Aralık 2026'da sunum laptopunda (RTX 4070, 8 GB) yeni panelden ölçüldü; öz-kontrol kapalı, bir ya da iki koşu. Kıyas
 yeni panelde yeniden ölçülmedi. Kurgusal bölümlerin masaüstü süreleri: PANEL.md, "Ölçülen süreler". Vakit darsa önce 5

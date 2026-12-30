@@ -359,10 +359,12 @@ function gorunumuAyarla() {
 // ==================================================================== bölüm
 
 const bolumAdi = (b) => b.dugme_adi;
+// Gerçek bölümün adı veride açıklamasıyla durur (modele giden metin de odur, değişmez); ekranda ve çıktıda parantezi yazılmaz
+const bolumTamAdi = (b) => (b.no === 3 ? b.ad.replace(/\s*\([^)]*\)$/, "") : b.ad);
 
 function bolumSecimleriniKur() {
   const olculen = D.durum.bolumler.filter((b) => b.kurgusal);
-  const secenek = (b) => el("option", { value: b.no, title: b.ad }, b.secim_adi);
+  const secenek = (b) => el("option", { value: b.no, title: bolumTamAdi(b) }, b.secim_adi);
   doldur($("#bolum-secimi"),
     D.durum.bolumler.filter((b) => !b.kurgusal).map(secenek),
     el("optgroup", { label: "Ölçümlerin yapıldığı kurgusal bölümler" }, olculen.map(secenek)));
@@ -1388,7 +1390,7 @@ function tabloKarti(baslik, aciklama, basliklar, satirlar, genis = false) {
 function veriGoster() {
   const b = bolum();
   if (!b) return;
-  $("#veri-baslik").textContent = b.ad;
+  $("#veri-baslik").textContent = bolumTamAdi(b);
   const dilim = b.gunler.length * b.saatler.length;
   $("#veri-ozet").textContent = `${b.dersler.length} ders, toplam ${b.toplam_saat} ders saati, ${b.hocalar.length} hoca, ${b.derslikler.length} derslik, ${b.gruplar.length} sınıf. Hafta ${b.gunler.length} gün × ${b.saatler.length} saat = ${dilim} dilim. İsteklerde hocaları adıyla, dersleri adıyla ya da koduyla yazabilirsiniz.`;
   const hoca = new Map(b.hocalar.map((h) => [h.id, h.ad]));

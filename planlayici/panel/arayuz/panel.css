@@ -1,25 +1,26 @@
 /* Ders Programı Planlayıcı · Panel
-   Görünüm bir okul tahtasıdır: koyu temada yeşil kara tahta, açık temada kareli defter. Tema <html data-tema> ile
-   seçilir (index.html'in başındaki betik ve sistem.js). Yazdırma her zaman açık temadadır.
-   Renklerin anlamı sabittir: yeşil seçili ya da sağlandı, mavi tercih, sarı uyarı, kırmızı çelişki. Ders kutusunun
-   rengi dersin sınıfıdır (program.js, SINIF_RENKLERI). */
+   Zemin, yazı ve düğmeler renksizdir: açık temada beyaz, koyu temada siyah. Tema <html data-tema> ile seçilir
+   (index.html'in başındaki betik ve sistem.js). Yazdırma her zaman açık temadadır.
+   Renk yalnızca anlam taşır ve anlamı sabittir: yeşil sağlandı, mavi tercih, sarı uyarı, kırmızı çelişki. Ders
+   kutusunun rengi dersin sınıfıdır (program.js, SINIF_RENKLERI). */
 
 :root {
   color-scheme: light;
-  --zemin: #eaf0ec;
+  --zemin: #f5f5f5;
   --yuzey: #ffffff;
-  --yuzey-2: #f3f7f4;
-  --yuzey-3: #e2eae5;
-  --cizgi: #d9e2dc;
-  --cizgi-guclu: #b3c1b9;
-  --metin: #14201a;
-  --metin-2: #4d5d54;
-  --metin-3: #56655d;
-  --vurgu: #1f7a59;
-  --vurgu-metin: #17634a;
-  --vurgu-zemin: #dff0e7;
-  --vurgu-iz: #b9dccb;
-  --dugme: #1c6b4f;
+  --yuzey-2: #f7f7f7;
+  --yuzey-3: #ebebeb;
+  --cizgi: #e0e0e0;
+  --cizgi-guclu: #b8b8b8;
+  --metin: #161616;
+  --metin-2: #4f4f4f;
+  --metin-3: #5e5e5e;
+  --vurgu: #1c1c1c;
+  --vurgu-metin: #161616;
+  --vurgu-zemin: #ebebeb;
+  --vurgu-iz: #d2d2d2;
+  --dugme: #1c1c1c;
+  --dugme-yazi: #ffffff;
   --bilgi: #2a72c8;
   --bilgi-metin: #1d58a3;
   --bilgi-zemin: #e4eefb;
@@ -33,9 +34,9 @@
   --kotu-metin: #a82724;
   --kotu-zemin: #fbe9e7;
   --ikon: #ffffff;              /* dolu renkli simgenin yazısı */
-  --isaret: #14201a;            /* üstüne gelinen dersin çerçevesi, yer değiştirme işareti */
-  --tahta: #f7faf8;
-  --tahta-cizgi: #dbe6e0;
+  --isaret: #161616;            /* üstüne gelinen dersin çerçevesi, yer değiştirme işareti */
+  --tahta: #ffffff;
+  --tahta-cizgi: #e2e2e2;
   /* doygunluk ve açıklık; renk tonu (--h) ders kutusunda verilir */
   --dz: 58% 87%; --dk: 38% 66%; --dy: 62% 21%; --da: 28% 27%; --dn: 48% 55%;
   /* Ajanlar: sırası sabit, yanında her zaman adı yazar */
@@ -45,9 +46,9 @@
   --c-sadece-llm: #d99a06;
   --c-cozucu: #d9548f;
   /* Isı tabloları: tek ton, açıktan koyuya; yanındaki yazı rengiyle */
-  --isi-1: #d3e9de; --isi-2: #a9d3bf; --isi-3: #7ab99d; --isi-4: #54a585; --isi-5: #2b7d5d; --isi-6: #175a41;
-  --isi-y1: #14201a; --isi-y2: #14201a; --isi-y3: #0b120e; --isi-y4: #0b120e; --isi-y5: #ffffff; --isi-y6: #ffffff;
-  --golge-2: 0 10px 34px rgba(15, 40, 28, .2);
+  --isi-1: #ebebeb; --isi-2: #d2d2d2; --isi-3: #b0b0b0; --isi-4: #8c8c8c; --isi-5: #575757; --isi-6: #2a2a2a;
+  --isi-y1: #161616; --isi-y2: #161616; --isi-y3: #0d0d0d; --isi-y4: #0d0d0d; --isi-y5: #ffffff; --isi-y6: #ffffff;
+  --golge-2: 0 10px 34px rgba(0, 0, 0, .18);
   --yaricap: 5px;
   --ust-boy: 3.25rem;
   --yazi: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -58,20 +59,21 @@
 @media screen {
   :root[data-tema="koyu"] {
     color-scheme: dark;
-    --zemin: #0f1613;
-    --yuzey: #17211c;
-    --yuzey-2: #1d2923;
-    --yuzey-3: #283730;
-    --cizgi: #2a3932;
-    --cizgi-guclu: #4a5e54;
-    --metin: #edf2ee;
-    --metin-2: #abbab1;
-    --metin-3: #8a9a91;
-    --vurgu: #3fa67d;
-    --vurgu-metin: #7fd3ae;
-    --vurgu-zemin: #183a2c;
-    --vurgu-iz: #255843;
-    --dugme: #22805d;
+    --zemin: #0f0f0f;
+    --yuzey: #191919;
+    --yuzey-2: #202020;
+    --yuzey-3: #2c2c2c;
+    --cizgi: #303030;
+    --cizgi-guclu: #575757;
+    --metin: #f1f1f1;
+    --metin-2: #b8b8b8;
+    --metin-3: #989898;
+    --vurgu: #e6e6e6;
+    --vurgu-metin: #f1f1f1;
+    --vurgu-zemin: #2e2e2e;
+    --vurgu-iz: #4a4a4a;
+    --dugme: #ececec;
+    --dugme-yazi: #111111;
     --bilgi: #5a9ae6;
     --bilgi-metin: #9cc4f5;
     --bilgi-zemin: #1a2f49;
@@ -84,18 +86,18 @@
     --kotu: #e8625d;
     --kotu-metin: #f49a96;
     --kotu-zemin: #3e1f1d;
-    --ikon: #0b120e;
+    --ikon: #0d0d0d;
     --isaret: #f0cf57;
-    --tahta: #13241c;
-    --tahta-cizgi: #22392e;
+    --tahta: #161616;
+    --tahta-cizgi: #2b2b2b;
     --dz: 34% 27%; --dk: 34% 39%; --dy: 75% 91%; --da: 30% 82%; --dn: 45% 58%;
     --c-ayristirici: #4b9cf0;
     --c-dogrulayici: #ee7a3e;
     --c-uzlastirici: #17b596;
     --c-sadece-llm: #dfa21f;
     --c-cozucu: #e76aa0;
-    --isi-1: #1d4a39; --isi-2: #26634b; --isi-3: #317d60; --isi-4: #4a9a7b; --isi-5: #78b99e; --isi-6: #a9d6c2;
-    --isi-y1: #ffffff; --isi-y2: #ffffff; --isi-y3: #ffffff; --isi-y4: #0b120e; --isi-y5: #0b120e; --isi-y6: #0b120e;
+    --isi-1: #2c2c2c; --isi-2: #3d3d3d; --isi-3: #555555; --isi-4: #8a8a8a; --isi-5: #b4b4b4; --isi-6: #dedede;
+    --isi-y1: #ffffff; --isi-y2: #ffffff; --isi-y3: #ffffff; --isi-y4: #0d0d0d; --isi-y5: #0d0d0d; --isi-y6: #0d0d0d;
     --golge-2: 0 12px 38px rgba(0, 0, 0, .55);
   }
 }
@@ -138,9 +140,9 @@ a { color: var(--vurgu-metin); }
 .marka { display: flex; align-items: center; gap: .6rem; flex: none; }
 .marka h1 { white-space: nowrap; }
 .amblem { width: 28px; height: 28px; flex: none; }
-.amblem rect { fill: #1c6b4f; }
-.amblem path { stroke: #cfe5da; stroke-width: 1.1; stroke-linecap: round; fill: none; opacity: .75; }
-.amblem .dolu { fill: #f0cf57; }
+.amblem rect { fill: var(--vurgu); }
+.amblem path { stroke: var(--yuzey); stroke-width: 1.1; stroke-linecap: round; fill: none; opacity: .75; }
+.amblem .dolu { fill: #e3b52c; }
 .bolum-alani { flex: 0 1 16.5rem; min-width: 9rem; }
 .bolum-alani select { font-weight: 600; padding: .3rem .5rem; }
 .sekmeler { display: flex; gap: .1rem; flex: none; align-self: stretch; }
@@ -236,7 +238,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   appearance: none; width: 1.75rem; height: 1rem; border-radius: 1rem; background: var(--cizgi-guclu); position: relative; cursor: pointer; margin: .12rem 0 0; flex: none;
   transition: background .12s;
 }
-.anahtar::after { content: ""; position: absolute; width: .72rem; height: .72rem; border-radius: 50%; background: #fff; top: .14rem; left: .15rem; transition: left .12s; }
+.anahtar::after { content: ""; position: absolute; width: .72rem; height: .72rem; border-radius: 50%; background: var(--yuzey); top: .14rem; left: .15rem; transition: left .12s; }
 .anahtar:checked { background: var(--vurgu); }
 .anahtar:checked::after { left: .88rem; }
 .anahtar:disabled { opacity: .55; cursor: default; }
@@ -328,8 +330,8 @@ select:disabled, textarea:disabled { opacity: .6; }
 }
 .dugme:hover:not(:disabled) { background: var(--yuzey-3); }
 .dugme:disabled { opacity: .5; cursor: not-allowed; }
-.dugme.birincil { background: var(--dugme); border-color: var(--dugme); color: #fff; }
-.dugme.birincil:hover:not(:disabled) { filter: brightness(1.12); background: var(--dugme); }
+.dugme.birincil { background: var(--dugme); border-color: var(--dugme); color: var(--dugme-yazi); }
+.dugme.birincil:hover:not(:disabled) { background: color-mix(in srgb, var(--dugme) 84%, var(--dugme-yazi)); }
 .dugme.birincil:disabled { background: var(--yuzey-3); border-color: var(--yuzey-3); color: var(--metin-2); opacity: 1; }
 .dugme.hayalet { border-color: transparent; background: none; color: var(--vurgu-metin); }
 .dugme.hayalet:hover:not(:disabled) { background: var(--vurgu-zemin); }

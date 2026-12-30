@@ -424,7 +424,7 @@ kaynak belge yazılı.
 ## 8. Sunum ve demo provası
 
 Slaytlar, konuşma notları, demo akışı ve ölçülen süreler: [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md).
-Slayt destesi hazır (14 ana, 3 yedek slayt, konuşma notlarıyla; 29 Aralık'ta sadeleştirildi); bağlantıyı Samet paylaşır.
+Slayt destesi hazır (15 slayt, konuşma notlarıyla; 29 Aralık'ta sadeleştirildi); bağlantıyı Samet paylaşır.
 Demo panelle yapılır ([PANEL.md](PANEL.md), "Demo akışı"); `python -m planlayici.demo` sayfaları yedek.
 
 Prova listesi (sunumun yapılacağı bilgisayarda):
@@ -454,7 +454,7 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
       ([KURULUM.md](KURULUM.md), "Kayıttan oynatma").
 - [ ] Tarayıcı yakınlaştırması arka sıradan okunacak kadar büyük olsun (Ctrl ve artı); projeksiyonda
       açık tema daha okunaklı (sağ üstteki tema düğmesi).
-- [ ] Sorulara hazırlık: yedek slaytlar (15–17) ve raporun 6. bölümü (sınırlılıklar).
+- [ ] Sorulara hazırlık: konuşma notlarındaki olası sorular ve raporun 6. bölümü (sınırlılıklar).
 
 Demo internet istemez; model ve kod bilgisayarda.
 

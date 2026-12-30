@@ -169,7 +169,7 @@ async function istemleriGoster(no = istemBolumNo || D.bolumNo) {
   const secim = $("#istem-bolum-secimi");
   if (!secim.children.length) {
     doldur(secim, D.durum.bolumler.map((b) => el("button", {
-      type: "button", role: "radio", title: b.ad, dataset: { ibolum: b.no }, onclick: () => istemleriGoster(b.no),
+      type: "button", role: "radio", title: bolumTamAdi(b), dataset: { ibolum: b.no }, onclick: () => istemleriGoster(b.no),
     }, bolumAdi(b))));
   }
   secimIsaretle(secim, "ibolum", no);

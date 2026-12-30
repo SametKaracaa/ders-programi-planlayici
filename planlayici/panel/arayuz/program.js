@@ -493,7 +493,7 @@ function csvIndir() {
 function yazdir() {
   if (!D.cozum || !D.cozum.atamalar) return;
   doldur($("#yazdir-alani"),
-    el("h1", {}, bolum().ad),
+    el("h1", {}, bolumTamAdi(bolum())),
     el("p", {}, `Haftalık ders programı, ${GORUNUM_ADLARI[D.gorunum].toLocaleLowerCase("tr")}, ${new Date().toLocaleDateString("tr-TR")}`),
     varlikListesi(D.gorunum).map((v) => haftalikTablo(D.cozum.atamalar, D.gorunum, v)));
   document.body.classList.add("yaziciya");
